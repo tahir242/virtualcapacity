@@ -1,0 +1,119 @@
+{#
+  templates/partials/storage_tables.html.twig
+  ROW 3 — Physical drives table + Logical volumes table (side-by-side)
+#}
+<div class="row g-3 mb-4">
+
+  {# ── Physical Hard Drives ─────────────────────────────────────────── #}
+  <div class="col-12 col-xl-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-body-secondary fw-semibold vc-card-header">
+        <i class="fas fa-hdd me-1 text-dark"></i>
+        {{ i18n.physical_drives }}
+        <span class="badge vc-badge-count ms-2">{{ phys_drives|length }}</span>
+      </div>
+      <div class="card-body p-0">
+
+        {% if phys_drives is empty %}
+          <div class="vc-empty-state">
+            <i class="fas fa-info-circle me-1"></i> {{ i18n.no_drives }}
+          </div>
+        {% else %}
+          <div class="table-responsive">
+            <table class="table table-hover table-striped align-middle mb-0">
+              <thead class="table-dark">
+                <tr>
+                  <th><i class="fas fa-hdd me-1"></i> {{ i18n.drive_model }}</th>
+                  <th class="text-center">{{ i18n.drive_type }}</th>
+                  <th class="text-end">{{ i18n.capacity }}</th>
+                  <th>{{ i18n.serial }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for drive in phys_drives %}
+                <tr>
+                  <td class="fw-semibold">{{ drive.designation }}</td>
+                  <td class="text-center">
+                    <span class="badge {{ drive.type_badge }}">{{ drive.type_name }}</span>
+                  </td>
+                  <td class="text-end fw-bold">{{ drive.cap_disp }}</td>
+                  <td class="vc-serial text-muted">{{ drive.serial }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+              <tfoot class="table-secondary fw-bold">
+                <tr>
+                  <td colspan="2">{{ i18n.total_capacity }}</td>
+                  <td class="text-end">{{ drives_total_disp }}</td>
+                  <td></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        {% endif %}
+
+      </div>
+    </div>
+  </div>
+
+  {# ── Logical Volumes / Partitions ─────────────────────────────────── #}
+  <div class="col-12 col-xl-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-body-secondary fw-semibold vc-card-header">
+        <i class="fas fa-layer-group me-1 text-info"></i>
+        {{ i18n.logical_volumes }}
+        <span class="badge vc-badge-count ms-2">{{ logical_vols|length }}</span>
+      </div>
+      <div class="card-body p-0">
+
+        {% if logical_vols is empty %}
+          <div class="vc-empty-state">
+            <i class="fas fa-info-circle me-1"></i> {{ i18n.no_volumes }}
+          </div>
+        {% else %}
+          <div class="table-responsive">
+            <table class="table table-hover table-striped align-middle mb-0">
+              <thead class="table-dark">
+                <tr>
+                  <th><i class="fas fa-folder me-1"></i> {{ i18n.volume_name }}</th>
+                  <th>{{ i18n.filesystem }}</th>
+                  <th class="text-end">{{ i18n.total_size }}</th>
+                  <th class="text-end">{{ i18n.free_size }}</th>
+                  <th class="vc-col-bar-sm">{{ i18n.usage }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for vol in logical_vols %}
+                <tr>
+                  <td class="fw-semibold">{{ vol.name }}</td>
+                  <td><span class="badge bg-light text-dark border">{{ vol.filesystem }}</span></td>
+                  <td class="text-end">{{ vol.total_disp }}</td>
+                  <td class="text-end">{{ vol.free_disp }}</td>
+                  <td class="vc-col-bar-sm">
+                    <div class="progress vc-progress-sm" role="progressbar"
+                         aria-valuenow="{{ vol.used_pct }}" aria-valuemin="0" aria-valuemax="100">
+                      <div class="progress-bar {{ vol.bar_class }}" style="width:{{ vol.used_pct }}%;">{{ vol.used_pct }}%</div>
+                    </div>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+              <tfoot class="table-secondary fw-bold">
+                <tr>
+                  <td colspan="2">{{ i18n.total_allocated }}</td>
+                  <td class="text-end">{{ vols_total_disp }}</td>
+                  <td class="text-end">{{ vols_free_disp }}</td>
+                  <td class="vc-col-bar-sm">
+                    <span class="text-muted small">{{ vols_used_disp }} used</span>
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        {% endif %}
+
+      </div>
+    </div>
+  </div>
+
+</div>{# /row 3 #}

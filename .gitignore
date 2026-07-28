@@ -1,0 +1,46 @@
+# =============================================================
+# Virtual Capacity GLPI Plugin — .gitignore
+# =============================================================
+
+# Composer dependencies — never commit vendor
+/vendor/
+
+# Compiled gettext binaries (regenerated from .po files)
+*.mo
+
+# PHP-CS-Fixer cache
+.php-cs-fixer.cache
+.php_cs.cache
+
+# PHPStan cache
+/var/
+/tmp/
+
+# IDE / editor files
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+*.code-workspace
+.DS_Store
+Thumbs.db
+
+# Composer lock — keep this for reproducible builds
+# composer.lock is intentionally NOT listed here
+
+# phpunit
+.phpunit.result.cache
+phpunit.xml
+
+# Node (if any front-end tooling is added later)
+node_modules/
+package-lock.json
+npm-debug.log*
+
+# GLPI plugin doc directory (runtime, not source)
+# Do not commit GLPI_PLUGIN_DOC_DIR contents
+/files/
+
+# Local dev overrides
+.env
+.env.local

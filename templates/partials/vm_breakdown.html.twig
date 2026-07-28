@@ -1,0 +1,79 @@
+{#
+  templates/partials/vm_breakdown.html.twig
+  ROW 4 — Virtual machine breakdown table
+#}
+<div class="row g-3">
+  <div class="col-12">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-body-secondary fw-semibold vc-card-header">
+        <i class="fas fa-server me-1 text-secondary"></i>
+        {{ i18n.vm_breakdown }}
+        <span class="badge vc-badge-count ms-2">{{ vm_count_label }}</span>
+      </div>
+      <div class="card-body p-0">
+
+        {% if vms is empty %}
+          <div class="vc-empty-state">
+            <i class="fas fa-info-circle me-1"></i> {{ i18n.no_vms }}
+          </div>
+        {% else %}
+          <div class="table-responsive">
+            <table class="table table-hover table-striped align-middle mb-0">
+              <thead class="table-dark">
+                <tr>
+                  <th><i class="fas fa-desktop me-1"></i> {{ i18n.vm_name }}</th>
+                  <th class="text-end"><i class="fas fa-memory me-1"></i> {{ i18n.ram_allocated }}</th>
+                  <th class="text-end"><i class="fas fa-microchip me-1"></i> {{ i18n.vcpus }}</th>
+                  <th class="text-end"><i class="fas fa-hdd me-1"></i> {{ i18n.storage_alloc }}</th>
+                  <th class="vc-col-bar">{{ i18n.ram_share }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for vm in vms %}
+                <tr>
+                  <td class="fw-semibold">{{ vm.name }}</td>
+                  <td class="text-end">
+                    {{ vm.ram_gb }} GB
+                    <span class="text-muted small">({{ vm.ram_mb }} MB)</span>
+                  </td>
+                  <td class="text-end">{{ vm.vcpu }}</td>
+                  <td class="text-end">
+                    {% if vm.storage_mb > 0 %}
+                      {{ vm.storage_disp }}
+                    {% else %}
+                      <span class="text-muted">{{ i18n.not_available }}</span>
+                    {% endif %}
+                  </td>
+                  <td class="vc-col-bar">
+                    <div class="progress vc-progress-sm" role="progressbar"
+                         aria-valuenow="{{ vm.ram_pct }}" aria-valuemin="0" aria-valuemax="100">
+                      <div class="progress-bar {{ vm.bar_class }}" style="width:{{ vm.ram_pct }}%;">{{ vm.ram_pct }}%</div>
+                    </div>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+              <tfoot class="table-secondary fw-bold">
+                <tr>
+                  <td>{{ i18n.total_allocated }}</td>
+                  <td class="text-end">{{ alloc_ram_gb }} GB</td>
+                  <td class="text-end">{{ alloc_vcpu }}</td>
+                  <td class="text-end">{{ alloc_storage_disp }}</td>
+                  <td></td>
+                </tr>
+                <tr class="text-success">
+                  <td>{{ i18n.available_unalloc }}</td>
+                  <td class="text-end">{{ avail_ram_gb }} GB</td>
+                  <td class="text-end">{{ avail_cores }}</td>
+                  <td class="text-end">{{ avail_storage_disp }}</td>
+                  <td></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        {% endif %}
+
+      </div>
+    </div>
+  </div>
+</div>{# /row 4 #}

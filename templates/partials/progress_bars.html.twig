@@ -1,0 +1,75 @@
+{#
+  templates/partials/progress_bars.html.twig
+  ROW 2 — RAM / CPU / Disk utilisation progress bars
+#}
+<div class="row g-3 mb-4">
+
+  {# RAM Utilisation #}
+  <div class="col-12 col-xl-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-body-secondary fw-semibold vc-card-header">
+        <i class="fas fa-memory me-1 text-primary"></i> {{ i18n.ram_util }}
+      </div>
+      <div class="card-body">
+        <div class="d-flex justify-content-between small text-muted mb-1">
+          <span>{{ i18n.used }}: {{ alloc_ram_gb }} GB ({{ ram_used_pct }}%)</span>
+          <span>{{ i18n.free }}: {{ avail_ram_gb }} GB ({{ ram_avail_pct }}%)</span>
+        </div>
+        <div class="progress vc-progress-lg" role="progressbar"
+             aria-valuenow="{{ ram_used_pct }}" aria-valuemin="0" aria-valuemax="100">
+          <div class="progress-bar {{ ram_bar_class }} fw-semibold" style="width:{{ ram_used_pct }}%;">{{ ram_used_pct }}%</div>
+          {% if ram_avail_pct > 0 %}
+            <div class="progress-bar bg-light text-dark fw-semibold" style="width:{{ ram_avail_pct }}%;">{{ ram_avail_pct }}%</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {# CPU Utilisation #}
+  <div class="col-12 col-xl-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-body-secondary fw-semibold vc-card-header">
+        <i class="fas fa-microchip me-1 text-info"></i> {{ i18n.cpu_util }}
+      </div>
+      <div class="card-body">
+        <div class="d-flex justify-content-between small text-muted mb-1">
+          <span>{{ i18n.used }}: {{ alloc_vcpu }} {{ i18n.vcpus }} ({{ core_used_pct }}%)</span>
+          <span>{{ i18n.free }}: {{ avail_cores }} {{ i18n.cores }} ({{ core_avail_pct }}%)</span>
+        </div>
+        <div class="progress vc-progress-lg" role="progressbar"
+             aria-valuenow="{{ core_used_pct }}" aria-valuemin="0" aria-valuemax="100">
+          <div class="progress-bar {{ core_bar_class }} fw-semibold" style="width:{{ core_used_pct }}%;">{{ core_used_pct }}%</div>
+          {% if core_avail_pct > 0 %}
+            <div class="progress-bar bg-light text-dark fw-semibold" style="width:{{ core_avail_pct }}%;">{{ core_avail_pct }}%</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {# Disk Utilisation — only shown when there is volume data #}
+  {% if log_total_mb > 0 %}
+  <div class="col-12">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-body-secondary fw-semibold vc-card-header">
+        <i class="fas fa-hdd me-1 text-secondary"></i> {{ i18n.disk_util }}
+      </div>
+      <div class="card-body">
+        <div class="d-flex justify-content-between small text-muted mb-1">
+          <span>{{ i18n.used }}: {{ log_used_gb }} GB ({{ disk_used_pct }}%)</span>
+          <span>{{ i18n.free }}: {{ log_free_gb }} GB ({{ disk_free_pct }}%)</span>
+        </div>
+        <div class="progress vc-progress-lg" role="progressbar"
+             aria-valuenow="{{ disk_used_pct }}" aria-valuemin="0" aria-valuemax="100">
+          <div class="progress-bar {{ disk_bar_class }} fw-semibold" style="width:{{ disk_used_pct }}%;">{{ disk_used_pct }}%</div>
+          {% if disk_free_pct > 0 %}
+            <div class="progress-bar bg-light text-dark fw-semibold" style="width:{{ disk_free_pct }}%;">{{ disk_free_pct }}%</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+</div>{# /row 2 #}

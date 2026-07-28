@@ -1,0 +1,61 @@
+{#
+  templates/capacity_tab.html.twig
+  Top-level wrapper — includes all four section partials.
+  Called by CapacityRenderer::render() via TemplateRenderer::getInstance()->display()
+
+  Variables:
+    print_mode      bool   — true when rendered from front/report.php
+    computer_id     int    — GLPI Computer primary key
+    computer_name   string — Escaped computer display name
+    report_url      string — URL to front/report.php?computers_id=X
+    back_url        string — URL back to the Computer form (report page only)
+    generated_at    string — Formatted timestamp (report page only)
+    ... (all data variables passed by CapacityRenderer::render)
+#}
+<div class="vc-tab container-fluid py-3 px-2{{ print_mode ? ' vc-print' : '' }}">
+
+  {# ── Toolbar (screen only — hidden when printing) ─────────────────── #}
+  <div class="d-print-none d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+
+    {# Left: title + timestamp (report page) or just the label (tab) #}
+    <div>
+      <span class="fw-semibold text-body">
+        <i class="ti ti-chart-dots-3 me-1 text-primary"></i>
+        {% if print_mode %}
+          {{ 'Capacity Report — %s'|format(computer_name) }}
+        {% else %}
+          {{ i18n.tab_title }}
+        {% endif %}
+      </span>
+      {% if print_mode and generated_at %}
+        <br><small class="text-muted">{{ 'Generated: %s'|format(generated_at) }}</small>
+      {% endif %}
+    </div>
+
+    {# Right: action buttons #}
+    <div class="d-flex gap-2">
+      {% if print_mode and back_url %}
+        <a href="{{ back_url }}" class="btn btn-sm btn-outline-secondary">
+          <i class="fas fa-arrow-left me-1"></i>{{ i18n.back_to_computer }}
+        </a>
+      {% endif %}
+      {% if not print_mode and report_url %}
+        <a href="{{ report_url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+          <i class="fas fa-print me-1"></i>{{ i18n.print_report }}
+        </a>
+      {% endif %}
+      {% if print_mode %}
+        <button type="button" class="btn btn-sm btn-primary" onclick="window.print()">
+          <i class="fas fa-print me-1"></i>{{ i18n.print_export_pdf }}
+        </button>
+      {% endif %}
+    </div>
+
+  </div>{# /toolbar #}
+
+  {% include '@virtualcapacity/partials/metric_cards.html.twig' %}
+  {% include '@virtualcapacity/partials/progress_bars.html.twig' %}
+  {% include '@virtualcapacity/partials/storage_tables.html.twig' %}
+  {% include '@virtualcapacity/partials/vm_breakdown.html.twig' %}
+
+</div>

@@ -1,0 +1,90 @@
+{#
+  templates/partials/metric_cards.html.twig
+  ROW 1 — Six summary metric cards
+  Variables received from capacity_tab.html.twig
+#}
+<div class="row g-3 mb-4">
+
+  {# 1. Physical RAM #}
+  <div class="col-12 col-md-6 col-xl-2">
+    <div class="card h-100 border-0 shadow-sm">
+      <div class="card-header bg-primary text-white fw-semibold vc-card-header">
+        <i class="fas fa-memory me-1"></i> {{ i18n.physical_ram }}
+      </div>
+      <div class="card-body text-center vc-card-body">
+        <p class="display-6 fw-bold mb-1 vc-metric-value">{{ phys_ram_gb }} GB</p>
+        <p class="text-muted small mb-0">{{ phys_ram_mb }} MB total</p>
+      </div>
+    </div>
+  </div>
+
+  {# 2. Allocated to VMs #}
+  <div class="col-12 col-md-6 col-xl-2">
+    <div class="card h-100 border-0 shadow-sm">
+      <div class="card-header bg-warning text-white fw-semibold vc-card-header">
+        <i class="fas fa-cloud me-1"></i> {{ i18n.allocated_vms }}
+      </div>
+      <div class="card-body text-center vc-card-body">
+        <p class="display-6 fw-bold mb-1 vc-metric-value">{{ alloc_ram_gb }} GB</p>
+        <p class="text-muted small mb-0">{{ alloc_ram_mb }} MB · {{ ram_used_pct }}%</p>
+      </div>
+    </div>
+  </div>
+
+  {# 3. Available RAM #}
+  <div class="col-12 col-md-6 col-xl-2">
+    <div class="card h-100 border-0 shadow-sm">
+      <div class="card-header bg-success text-white fw-semibold vc-card-header">
+        <i class="fas fa-check-circle me-1"></i> {{ i18n.available_ram }}
+      </div>
+      <div class="card-body text-center vc-card-body">
+        <p class="display-6 fw-bold mb-1 vc-metric-value text-success">{{ avail_ram_gb }} GB</p>
+        <p class="text-muted small mb-0">{{ avail_ram_mb }} MB · {{ ram_avail_pct }}%</p>
+      </div>
+    </div>
+  </div>
+
+  {# 4. CPU Cores #}
+  <div class="col-12 col-md-6 col-xl-2">
+    <div class="card h-100 border-0 shadow-sm">
+      <div class="card-header bg-info text-white fw-semibold vc-card-header">
+        <i class="fas fa-microchip me-1"></i> {{ i18n.cpu_cores }}
+      </div>
+      <div class="card-body text-center vc-card-body">
+        <p class="display-6 fw-bold mb-1 vc-metric-value">{{ avail_cores }} / {{ phys_cores }}</p>
+        <p class="text-muted small mb-0">{{ alloc_vcpu }} {{ i18n.vcpus_allocated }}</p>
+      </div>
+    </div>
+  </div>
+
+  {# 5. Physical Storage #}
+  <div class="col-12 col-md-6 col-xl-2">
+    <div class="card h-100 border-0 shadow-sm">
+      <div class="card-header bg-dark text-white fw-semibold vc-card-header">
+        <i class="fas fa-hdd me-1"></i> {{ i18n.physical_storage }}
+      </div>
+      <div class="card-body text-center vc-card-body">
+        <p class="display-6 fw-bold mb-1 vc-metric-value">{{ phys_storage_disp }}</p>
+        <p class="text-muted small mb-0">{{ drive_count }} {{ drive_count == 1 ? 'drive' : 'drives' }}</p>
+      </div>
+    </div>
+  </div>
+
+  {# 6. Storage Summary #}
+  <div class="col-12 col-md-6 col-xl-2">
+    <div class="card h-100 border-0 shadow-sm">
+      <div class="card-header {{ storage_bg }} {{ storage_txt }} fw-semibold vc-card-header">
+        <i class="fas fa-database me-1"></i> {{ i18n.storage_summary }}
+      </div>
+      <div class="card-body text-center vc-card-body">
+        <p class="display-6 fw-bold mb-1 vc-metric-value">
+          {{ log_total_mb > 0 ? disk_used_pct ~ '% used' : i18n.not_available }}
+        </p>
+        <p class="text-muted small mb-0">
+          {{ log_total_mb > 0 ? log_used_gb ~ ' GB · ' ~ log_free_gb ~ ' GB free' : 'No volume data' }}
+        </p>
+      </div>
+    </div>
+  </div>
+
+</div>{# /row 1 #}

@@ -1,0 +1,166 @@
+# English (United Kingdom) translation for virtualcapacity plugin
+# Copyright (C) 2022-2026 by Virtual Capacity plugin team.
+# This file is distributed under the same license as the virtualcapacity package.
+# Tahir Ali Channa <tahir.alichana@gmail.com>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: GLPI Plugin virtualcapacity 1.0.0\n"
+"Report-Msgid-Bugs-To: https://github.com/tahir242/virtualcapacity/issues\n"
+"POT-Creation-Date: 2026-07-27 00:00+0500\n"
+"PO-Revision-Date: 2026-07-27 00:00+0500\n"
+"Last-Translator: Tahir Ali Channa <tahir.alichana@gmail.com>\n"
+"Language-Team: English\n"
+"Language: en_GB\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Resource Capacity"
+msgstr "Resource Capacity"
+
+msgid "Physical RAM"
+msgstr "Physical RAM"
+
+msgid "Allocated to VMs"
+msgstr "Allocated to VMs"
+
+msgid "Available RAM"
+msgstr "Available RAM"
+
+msgid "CPU Cores"
+msgstr "CPU Cores"
+
+msgid "Physical Storage"
+msgstr "Physical Storage"
+
+msgid "Storage Summary"
+msgstr "Storage Summary"
+
+msgid "RAM Utilisation"
+msgstr "RAM Utilisation"
+
+msgid "CPU Core Utilisation"
+msgstr "CPU Core Utilisation"
+
+msgid "Disk Utilisation"
+msgstr "Disk Utilisation"
+
+msgid "Used"
+msgstr "Used"
+
+msgid "Free"
+msgstr "Free"
+
+msgid "Physical Hard Drives"
+msgstr "Physical Hard Drives"
+
+msgid "Logical Volumes / Partitions"
+msgstr "Logical Volumes / Partitions"
+
+msgid "Drive / Model"
+msgstr "Drive / Model"
+
+msgid "Type"
+msgstr "Type"
+
+msgid "Capacity"
+msgstr "Capacity"
+
+msgid "Serial"
+msgstr "Serial"
+
+msgid "Total Capacity"
+msgstr "Total Capacity"
+
+msgid "Volume Name"
+msgstr "Volume Name"
+
+msgid "Filesystem"
+msgstr "Filesystem"
+
+msgid "Total Size"
+msgstr "Total Size"
+
+msgid "Free Size"
+msgstr "Free Size"
+
+msgid "Usage"
+msgstr "Usage"
+
+msgid "Virtual Machine Breakdown"
+msgstr "Virtual Machine Breakdown"
+
+msgid "VM Name"
+msgstr "VM Name"
+
+msgid "RAM Allocated"
+msgstr "RAM Allocated"
+
+msgid "vCPUs"
+msgstr "vCPUs"
+
+msgid "RAM Share"
+msgstr "RAM Share"
+
+msgid "Total Allocated"
+msgstr "Total Allocated"
+
+msgid "Available (Unallocated)"
+msgstr "Available (Unallocated)"
+
+msgid "No virtual machines linked to this host."
+msgstr "No virtual machines linked to this host."
+
+msgid "No physical hard drives found for this host."
+msgstr "No physical hard drives found for this host."
+
+msgid "No logical volumes found for this host."
+msgstr "No logical volumes found for this host."
+
+msgid "vCPUs allocated"
+msgstr "vCPUs allocated"
+
+msgid "cores"
+msgstr "cores"
+
+msgid "N/A"
+msgstr "N/A"
+
+msgid "(unnamed)"
+msgstr "(unnamed)"
+
+msgid "No volume data"
+msgstr "No volume data"
+
+msgid "Missing or invalid computer ID."
+msgstr "Missing or invalid computer ID."
+
+msgid "Access denied or computer not found."
+msgstr "Access denied or computer not found."
+
+msgid "Capacity Report — %s"
+msgstr "Capacity Report — %s"
+
+msgid "Generated: %s"
+msgstr "Generated: %s"
+
+msgid "Back to Computer"
+msgstr "Back to Computer"
+
+msgid "Print / Export PDF"
+msgstr "Print / Export PDF"
+
+msgid "This plugin requires PHP 8.2 or higher."
+msgstr "This plugin requires PHP 8.2 or higher."
+
+msgid "%d VM"
+msgid_plural "%d VMs"
+msgstr[0] "%d VM"
+msgstr[1] "%d VMs"
+
+msgid "drive"
+msgid_plural "drives"
+msgstr[0] "drive"
+msgstr[1] "drives"

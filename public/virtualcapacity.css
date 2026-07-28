@@ -1,0 +1,266 @@
+/*
+ * -------------------------------------------------------------------------
+ * Virtual Capacity Plugin — virtualcapacity.css
+ * -------------------------------------------------------------------------
+ * Styles for the "Resource Capacity" tab on Computer records.
+ * Complements Bootstrap 5 (already loaded by GLPI 11).
+ *
+ * IMPORTANT: No inline style="" attributes are permitted in PHP files
+ * except for dynamic properties that cannot be expressed as static rules
+ * (e.g. progress-bar width percentages set at runtime).
+ *
+ * @copyright Copyright (C) 2022-2026 by Virtual Capacity plugin team.
+ * @license   GPL v3+ https://www.gnu.org/licenses/gpl-3.0.html
+ * @link      https://github.com/tahir242/virtualcapacity
+ * -------------------------------------------------------------------------
+ */
+
+/* =========================================================================
+   Design tokens — single source of truth for colours used in the plugin.
+   Change here and every heading / badge updates automatically.
+   ========================================================================= */
+:root {
+    /* Metric card header text colours */
+    --vc-header-light-text : #ffffff;   /* used on dark/coloured headers  */
+    --vc-header-dark-text  : #212529;   /* used on light/warning headers  */
+
+    /* Neutral card-header (bg-body-secondary) */
+    --vc-neutral-header-text: #343a40;  /* near-black for readability     */
+
+    /* Count-badge inside card headers */
+    --vc-badge-bg   : rgba(0, 0, 0, 0.18);  /* semi-transparent dark tint */
+    --vc-badge-color: #ffffff;
+    --vc-badge-border: rgba(255, 255, 255, 0.30);
+
+    /* Neutral count badge (used inside bg-body-secondary headers) */
+    --vc-badge-neutral-bg    : #6c757d;
+    --vc-badge-neutral-color : #ffffff;
+}
+
+/* =========================================================================
+   1. Container scope
+   All selectors are prefixed with .vc-tab to avoid polluting global styles.
+   ========================================================================= */
+.vc-tab {
+    font-size: 0.9rem;
+}
+
+/* Print mode wrapper — adds a light border around the report */
+.vc-tab.vc-print {
+    border: 1px solid #dee2e6;
+    border-radius: 0.5rem;
+    padding: 1rem !important;
+}
+
+/* =========================================================================
+   2. Metric summary cards — headings
+   =========================================================================
+
+   All coloured card-headers use the token-driven text colours so there is
+   never an accidental contrast mismatch between background and text.
+   ========================================================================= */
+
+/* Base header layout */
+.vc-tab .vc-card-header {
+    font-size: 0.78rem;
+    padding: 0.4rem 0.75rem;
+    letter-spacing: 0.025em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--vc-header-light-text);   /* default: white text */
+}
+
+/* Neutral section headers (bg-body-secondary) — use dark text */
+.vc-tab .card-header.bg-body-secondary {
+    color: var(--vc-neutral-header-text);
+}
+
+/* Warning header needs dark text for AA contrast */
+.vc-tab .card-header.bg-warning {
+    color: var(--vc-header-dark-text) !important;
+}
+
+/* Info header — keep dark text (Bootstrap bg-info is very light) */
+.vc-tab .card-header.bg-info {
+    color: var(--vc-header-dark-text) !important;
+}
+
+.vc-tab .vc-card-body {
+    padding: 0.85rem 0.5rem !important;
+}
+
+.vc-tab .vc-metric-value {
+    font-size: 1.5rem;
+    line-height: 1.2;
+}
+
+/* =========================================================================
+   3. Progress bars
+   ========================================================================= */
+
+/* Large bars — main utilisation row (RAM, CPU, Disk) */
+.vc-tab .vc-progress-lg {
+    height: 24px;
+    border-radius: 0.35rem;
+    background-color: #e9ecef;
+}
+
+/* Small bars — inline table cells (volume usage, VM RAM share) */
+.vc-tab .vc-progress-sm {
+    height: 16px;
+    border-radius: 0.25rem;
+    background-color: #e9ecef;
+}
+
+.vc-tab .progress-bar {
+    font-size: 0.76rem;
+    transition: width 0.45s ease-in-out;
+}
+
+/* =========================================================================
+   4. Tables
+   ========================================================================= */
+.vc-tab .table th {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+.vc-tab .table td {
+    font-size: 0.84rem;
+    vertical-align: middle;
+}
+
+.vc-tab .table tfoot td {
+    font-size: 0.84rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+}
+
+/* =========================================================================
+   5. Table column width constraints
+   ========================================================================= */
+
+/* Min-width for progress-bar columns in the VM & volume tables */
+.vc-tab .vc-col-bar {
+    min-width: 160px;
+    width: 20%;
+}
+
+.vc-tab .vc-col-bar-sm {
+    min-width: 130px;
+    width: 18%;
+}
+
+/* =========================================================================
+   6. Serial number cells
+   ========================================================================= */
+.vc-tab .vc-serial {
+    font-family: 'SFMono-Regular', Menlo, Monaco, Consolas, 'Liberation Mono',
+                 'Courier New', monospace;
+    font-size: 0.76rem;
+    letter-spacing: 0.03em;
+    color: #6c757d;
+}
+
+/* =========================================================================
+   7. Empty-state messages
+   ========================================================================= */
+.vc-tab .vc-empty-state {
+    padding: 1.5rem 1rem;
+    text-align: center;
+    color: #6c757d;
+    font-style: italic;
+}
+
+/* =========================================================================
+   8. Badges
+   =========================================================================
+
+   Two badge contexts in this plugin:
+     a) Drive-type badges  (inside table cells) — Bootstrap defaults + overrides
+     b) Count badges       (inside card headers) — unified via .vc-badge-count
+   ========================================================================= */
+
+/* Global badge base */
+.vc-tab .badge {
+    font-weight: 600;
+    font-size: 0.70rem;
+    letter-spacing: 0.02em;
+    padding: 0.28em 0.6em;
+}
+
+/* ── (a) Drive-type badges in table cells ──────────────────────────────── */
+.vc-tab .badge.bg-primary { background-color: #0d6efd !important; color: #fff !important; }
+.vc-tab .badge.bg-secondary { background-color: #6c757d !important; color: #fff !important; }
+.vc-tab .badge.bg-info    { background-color: #0dcaf0 !important; color: #000 !important; }
+.vc-tab .badge.bg-light   { background-color: #f8f9fa !important; color: #212529 !important; }
+
+/* ── (b) Count badges inside card headers (.vc-badge-count) ────────────── */
+/*
+   Coloured headers (bg-primary, bg-success, bg-dark, bg-danger, bg-secondary):
+   use a semi-transparent dark pill so the count reads clearly on any hue.
+*/
+.vc-tab .vc-badge-count {
+    background-color : var(--vc-badge-bg)    !important;
+    color            : var(--vc-badge-color) !important;
+    border           : 1px solid var(--vc-badge-border);
+    font-weight      : 600;
+    font-size        : 0.70rem;
+    padding          : 0.25em 0.55em;
+    border-radius    : 0.35rem;
+}
+
+/*
+   Neutral section headers (bg-body-secondary) need an opaque badge
+   because the semi-transparent tint looks muddy on a light background.
+*/
+.vc-tab .card-header.bg-body-secondary .vc-badge-count {
+    background-color : var(--vc-badge-neutral-bg)    !important;
+    color            : var(--vc-badge-neutral-color) !important;
+    border-color     : transparent;
+}
+
+/* Warning header — count badge needs dark text */
+.vc-tab .card-header.bg-warning .vc-badge-count {
+    background-color : rgba(0, 0, 0, 0.12) !important;
+    color            : #212529              !important;
+    border-color     : rgba(0, 0, 0, 0.15);
+}
+
+/* =========================================================================
+   9. Responsive adjustments
+   ========================================================================= */
+@media (max-width: 768px) {
+    .vc-tab .vc-metric-value {
+        font-size: 1.25rem;
+    }
+
+    .vc-tab .vc-col-bar,
+    .vc-tab .vc-col-bar-sm {
+        min-width: 100px;
+    }
+}
+
+/* =========================================================================
+   10. Print styles (front/report.php)
+   ========================================================================= */
+@media print {
+    .vc-tab .card {
+        break-inside: avoid;
+        box-shadow: none !important;
+        border: 1px solid #dee2e6 !important;
+    }
+
+    .vc-tab .table-responsive {
+        overflow: visible;
+    }
+
+    .vc-tab .progress-bar {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+}

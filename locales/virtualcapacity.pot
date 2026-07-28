@@ -1,0 +1,168 @@
+# virtualcapacity.pot — Master POT Template
+# Virtual Capacity plugin for GLPI
+# Copyright (C) 2022-2026 by Virtual Capacity plugin team.
+# This file is distributed under the same license as the virtualcapacity package.
+# Tahir Ali Channa <tahir.alichana@gmail.com>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: GLPI Plugin virtualcapacity 1.0.0\n"
+"Report-Msgid-Bugs-To: https://github.com/tahir242/virtualcapacity/issues\n"
+"POT-Creation-Date: 2026-07-27 00:00+0500\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+msgid "Resource Capacity"
+msgstr ""
+
+msgid "Physical RAM"
+msgstr ""
+
+msgid "Allocated to VMs"
+msgstr ""
+
+msgid "Available RAM"
+msgstr ""
+
+msgid "CPU Cores"
+msgstr ""
+
+msgid "Physical Storage"
+msgstr ""
+
+msgid "Storage Summary"
+msgstr ""
+
+msgid "RAM Utilisation"
+msgstr ""
+
+msgid "CPU Core Utilisation"
+msgstr ""
+
+msgid "Disk Utilisation"
+msgstr ""
+
+msgid "Used"
+msgstr ""
+
+msgid "Free"
+msgstr ""
+
+msgid "Physical Hard Drives"
+msgstr ""
+
+msgid "Logical Volumes / Partitions"
+msgstr ""
+
+msgid "Drive / Model"
+msgstr ""
+
+msgid "Type"
+msgstr ""
+
+msgid "Capacity"
+msgstr ""
+
+msgid "Serial"
+msgstr ""
+
+msgid "Total Capacity"
+msgstr ""
+
+msgid "Volume Name"
+msgstr ""
+
+msgid "Filesystem"
+msgstr ""
+
+msgid "Total Size"
+msgstr ""
+
+msgid "Free Size"
+msgstr ""
+
+msgid "Usage"
+msgstr ""
+
+msgid "Virtual Machine Breakdown"
+msgstr ""
+
+msgid "VM Name"
+msgstr ""
+
+msgid "RAM Allocated"
+msgstr ""
+
+msgid "vCPUs"
+msgstr ""
+
+msgid "RAM Share"
+msgstr ""
+
+msgid "Total Allocated"
+msgstr ""
+
+msgid "Available (Unallocated)"
+msgstr ""
+
+msgid "No virtual machines linked to this host."
+msgstr ""
+
+msgid "No physical hard drives found for this host."
+msgstr ""
+
+msgid "No logical volumes found for this host."
+msgstr ""
+
+msgid "vCPUs allocated"
+msgstr ""
+
+msgid "cores"
+msgstr ""
+
+msgid "N/A"
+msgstr ""
+
+msgid "(unnamed)"
+msgstr ""
+
+msgid "No volume data"
+msgstr ""
+
+msgid "Missing or invalid computer ID."
+msgstr ""
+
+msgid "Access denied or computer not found."
+msgstr ""
+
+msgid "Capacity Report — %s"
+msgstr ""
+
+msgid "Generated: %s"
+msgstr ""
+
+msgid "Back to Computer"
+msgstr ""
+
+msgid "Print / Export PDF"
+msgstr ""
+
+msgid "This plugin requires PHP 8.2 or higher."
+msgstr ""
+
+#. Plural form
+msgid "%d VM"
+msgid_plural "%d VMs"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "drive"
+msgid_plural "drives"
+msgstr[0] ""
+msgstr[1] ""

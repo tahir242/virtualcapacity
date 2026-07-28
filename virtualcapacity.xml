@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<root>
+    <name>Virtual Capacity</name>
+    <key>virtualcapacity</key>
+    <state>stable</state>
+    <logo>https://raw.githubusercontent.com/tahir242/virtualcapacity/main/misc/logo.png</logo>
+    <description>
+        <short>
+            <en>Displays physical host resource capacity versus virtual machine allocations — RAM, CPU, storage, and live disk utilisation.</en>
+            <fr>Affiche la capacité des ressources d'un hôte physique par rapport aux allocations des machines virtuelles : RAM, CPU, stockage et utilisation des disques.</fr>
+        </short>
+        <long>
+            <en>Virtual Capacity adds a "Resource Capacity" tab to every Computer record in GLPI.
+
+It reads data exclusively from GLPI core tables (populated by GLPI Agent inventory) and presents a rich Bootstrap 5 dashboard showing:
+
+• Physical RAM vs. RAM allocated across all linked VMs — with a colour-coded utilisation bar.
+• Physical CPU cores vs. total vCPUs allocated across all VMs.
+• Physical storage capacity from hard drives (supports GREATEST logic to merge per-item and model-default capacities).
+• Logical volume / partition usage from GLPI disk inventory — with per-volume progress bars.
+• A detailed VM breakdown table showing each VM's RAM allocation and share of host resources.
+• A standalone printable report page at /plugins/virtualcapacity/front/report.php.
+
+No custom database tables are required. The plugin is purely read-only with respect to GLPI data.</en>
+            <fr>Virtual Capacity ajoute un onglet « Capacité des ressources » à chaque enregistrement Ordinateur dans GLPI.
+
+Il lit les données exclusivement depuis les tables GLPI core (peuplées par l'inventaire de l'agent GLPI) et présente un tableau de bord Bootstrap 5 complet montrant :
+
+• RAM physique vs RAM allouée aux machines virtuelles — avec une barre de progression colorée.
+• Cœurs CPU physiques vs vCPU totaux alloués.
+• Capacité de stockage physique des disques durs.
+• Utilisation des volumes logiques avec des barres de progression par volume.
+• Un tableau de répartition des VM détaillant l'allocation RAM de chaque VM.
+• Une page de rapport imprimable autonome.</fr>
+        </long>
+    </description>
+    <homepage>https://github.com/tahir242/virtualcapacity</homepage>
+    <download>https://github.com/tahir242/virtualcapacity/releases</download>
+    <issues>https://github.com/tahir242/virtualcapacity/issues</issues>
+    <readme>https://raw.githubusercontent.com/tahir242/virtualcapacity/main/README.md</readme>
+    <authors>
+        <author>Tahir Ali Channa</author>
+    </authors>
+    <versions>
+        <version>
+            <num>1.0.0</num>
+            <compatibility>~11.0.0</compatibility>
+        </version>
+    </versions>
+    <langs>
+        <lang>en_GB</lang>
+        <lang>fr_FR</lang>
+    </langs>
+    <license>GPL v3+</license>
+    <tags>
+        <en>
+            <tag>capacity</tag>
+            <tag>virtual machines</tag>
+            <tag>hypervisor</tag>
+            <tag>storage</tag>
+            <tag>monitoring</tag>
+            <tag>vmware</tag>
+            <tag>kvm</tag>
+        </en>
+        <fr>
+            <tag>capacité</tag>
+            <tag>machines virtuelles</tag>
+            <tag>hyperviseur</tag>
+            <tag>stockage</tag>
+            <tag>supervision</tag>
+        </fr>
+    </tags>
+    <screenshots>
+        <screenshot>https://raw.githubusercontent.com/tahir242/virtualcapacity/main/misc/screenshots/capacity_tab.png</screenshot>
+    </screenshots>
+</root>

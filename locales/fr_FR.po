@@ -1,0 +1,166 @@
+# Traduction française pour le plugin virtualcapacity
+# Copyright (C) 2022-2026 par l'équipe Virtual Capacity plugin.
+# Ce fichier est distribué sous la même licence que le paquet virtualcapacity.
+# Tahir Ali Channa <tahir.alichana@gmail.com>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: GLPI Plugin virtualcapacity 1.0.0\n"
+"Report-Msgid-Bugs-To: https://github.com/tahir242/virtualcapacity/issues\n"
+"POT-Creation-Date: 2026-07-27 00:00+0500\n"
+"PO-Revision-Date: 2026-07-27 00:00+0500\n"
+"Last-Translator: Tahir Ali Channa <tahir.alichana@gmail.com>\n"
+"Language-Team: French\n"
+"Language: fr_FR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Resource Capacity"
+msgstr "Capacité des ressources"
+
+msgid "Physical RAM"
+msgstr "RAM physique"
+
+msgid "Allocated to VMs"
+msgstr "Allouée aux VM"
+
+msgid "Available RAM"
+msgstr "RAM disponible"
+
+msgid "CPU Cores"
+msgstr "Cœurs CPU"
+
+msgid "Physical Storage"
+msgstr "Stockage physique"
+
+msgid "Storage Summary"
+msgstr "Résumé du stockage"
+
+msgid "RAM Utilisation"
+msgstr "Utilisation de la RAM"
+
+msgid "CPU Core Utilisation"
+msgstr "Utilisation des cœurs CPU"
+
+msgid "Disk Utilisation"
+msgstr "Utilisation des disques"
+
+msgid "Used"
+msgstr "Utilisé"
+
+msgid "Free"
+msgstr "Libre"
+
+msgid "Physical Hard Drives"
+msgstr "Disques durs physiques"
+
+msgid "Logical Volumes / Partitions"
+msgstr "Volumes logiques / Partitions"
+
+msgid "Drive / Model"
+msgstr "Disque / Modèle"
+
+msgid "Type"
+msgstr "Type"
+
+msgid "Capacity"
+msgstr "Capacité"
+
+msgid "Serial"
+msgstr "Numéro de série"
+
+msgid "Total Capacity"
+msgstr "Capacité totale"
+
+msgid "Volume Name"
+msgstr "Nom du volume"
+
+msgid "Filesystem"
+msgstr "Système de fichiers"
+
+msgid "Total Size"
+msgstr "Taille totale"
+
+msgid "Free Size"
+msgstr "Espace libre"
+
+msgid "Usage"
+msgstr "Utilisation"
+
+msgid "Virtual Machine Breakdown"
+msgstr "Détail des machines virtuelles"
+
+msgid "VM Name"
+msgstr "Nom de la VM"
+
+msgid "RAM Allocated"
+msgstr "RAM allouée"
+
+msgid "vCPUs"
+msgstr "vCPU"
+
+msgid "RAM Share"
+msgstr "Part de RAM"
+
+msgid "Total Allocated"
+msgstr "Total alloué"
+
+msgid "Available (Unallocated)"
+msgstr "Disponible (non alloué)"
+
+msgid "No virtual machines linked to this host."
+msgstr "Aucune machine virtuelle liée à cet hôte."
+
+msgid "No physical hard drives found for this host."
+msgstr "Aucun disque dur physique trouvé pour cet hôte."
+
+msgid "No logical volumes found for this host."
+msgstr "Aucun volume logique trouvé pour cet hôte."
+
+msgid "vCPUs allocated"
+msgstr "vCPU alloués"
+
+msgid "cores"
+msgstr "cœurs"
+
+msgid "N/A"
+msgstr "N/D"
+
+msgid "(unnamed)"
+msgstr "(sans nom)"
+
+msgid "No volume data"
+msgstr "Aucune donnée de volume"
+
+msgid "Missing or invalid computer ID."
+msgstr "Identifiant d'ordinateur manquant ou invalide."
+
+msgid "Access denied or computer not found."
+msgstr "Accès refusé ou ordinateur introuvable."
+
+msgid "Capacity Report — %s"
+msgstr "Rapport de capacité — %s"
+
+msgid "Generated: %s"
+msgstr "Généré le : %s"
+
+msgid "Back to Computer"
+msgstr "Retour à l'ordinateur"
+
+msgid "Print / Export PDF"
+msgstr "Imprimer / Exporter en PDF"
+
+msgid "This plugin requires PHP 8.2 or higher."
+msgstr "Ce plugin nécessite PHP 8.2 ou supérieur."
+
+msgid "%d VM"
+msgid_plural "%d VMs"
+msgstr[0] "%d VM"
+msgstr[1] "%d VM"
+
+msgid "drive"
+msgid_plural "drives"
+msgstr[0] "disque"
+msgstr[1] "disques"

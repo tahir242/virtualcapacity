@@ -1,0 +1,30 @@
+
+
+parameters:
+    level: 5
+
+    paths:
+        - src
+        - front
+        - hook.php
+        - setup.php
+
+    excludePaths:
+        - vendor
+        - node_modules (?)
+
+    bootstrapFiles:
+        - tests/phpstan-bootstrap.php
+
+    # Treat GLPI globals ($DB, $CFG_GLPI) as known
+    dynamicConstantNames:
+        - GLPI_VERSION
+        - PLUGIN_VIRTUALCAPACITY_VERSION
+        - PLUGIN_VIRTUALCAPACITY_MIN_GLPI
+        - PLUGIN_VIRTUALCAPACITY_MAX_GLPI
+        - PLUGIN_VIRTUALCAPACITY_DIR
+        - PLUGIN_VIRTUALCAPACITY_WEBDIR
+        - GLPI_PLUGIN_DOC_DIR
+
+    # Report unmatched ignored errors (keeps config clean)
+    reportUnmatchedIgnoredErrors: false
