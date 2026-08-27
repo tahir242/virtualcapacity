@@ -22,13 +22,13 @@
       <span class="fw-semibold text-body">
         <i class="ti ti-chart-dots-3 me-1 text-primary"></i>
         {% if print_mode %}
-          {{ 'Capacity Report — %s'|format(computer_name) }}
+          {{ i18n.capacity_report_title|format(computer_name) }}
         {% else %}
           {{ i18n.tab_title }}
         {% endif %}
       </span>
       {% if print_mode and generated_at %}
-        <br><small class="text-muted">{{ 'Generated: %s'|format(generated_at) }}</small>
+        <br><small class="text-muted">{{ i18n.generated_at_label|format(generated_at) }}</small>
       {% endif %}
     </div>
 

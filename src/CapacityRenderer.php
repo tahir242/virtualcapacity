@@ -375,8 +375,16 @@ class CapacityRenderer
             'no_drives' => __('No physical hard drives found for this host.', 'virtualcapacity'),
             'no_volumes' => __('No logical volumes found for this host.', 'virtualcapacity'),
             'vcpus_allocated' => __('vCPUs allocated', 'virtualcapacity'),
-            'cores' => __('cores', 'virtualcapacity'),
-            'not_available' => __('N/A', 'virtualcapacity'),
+            'cores'           => __('cores', 'virtualcapacity'),
+            'not_available'   => __('N/A', 'virtualcapacity'),
+            // Strings previously hardcoded in Twig templates
+            'capacity_report_title' => __('Capacity Report — %s', 'virtualcapacity'),
+            'generated_at_label'    => __('Generated: %s', 'virtualcapacity'),
+            'drive_singular'        => __('drive', 'virtualcapacity'),
+            'drive_plural'          => __('drives', 'virtualcapacity'),
+            'pct_used_suffix'       => __('% used', 'virtualcapacity'),
+            'no_volume_data'        => __('No volume data', 'virtualcapacity'),
+            'used_label'            => __('used', 'virtualcapacity'),
         ];
     }
 }
