@@ -313,24 +313,20 @@ class Capacity
 
         $result = ['total_ram_mb' => 0, 'total_vcpu' => 0];
 
-        $ramIter = $DB->request([
-            'SELECT' => [new QueryExpression('SUM(`ram`) AS `total_ram`')],
-            'FROM' => 'glpi_itemvirtualmachines',
+        // Both aggregates share the same table and WHERE clause — fetch in one query.
+        $iter = $DB->request([
+            'SELECT' => [
+                new QueryExpression('SUM(`ram`)  AS `total_ram`'),
+                new QueryExpression('SUM(`vcpu`) AS `total_vcpu`'),
+            ],
+            'FROM'  => 'glpi_itemvirtualmachines',
             'WHERE' => ['itemtype' => 'Computer', 'items_id' => $computerId, 'is_deleted' => 0],
         ]);
-        if ($ramIter->count() > 0) {
-            $row = $ramIter->current();
-            $result['total_ram_mb'] = (int) ($row['total_ram'] ?? 0);
-        }
 
-        $vcpuIter = $DB->request([
-            'SELECT' => [new QueryExpression('SUM(`vcpu`) AS `total_vcpu`')],
-            'FROM' => 'glpi_itemvirtualmachines',
-            'WHERE' => ['itemtype' => 'Computer', 'items_id' => $computerId, 'is_deleted' => 0],
-        ]);
-        if ($vcpuIter->count() > 0) {
-            $row = $vcpuIter->current();
-            $result['total_vcpu'] = (int) ($row['total_vcpu'] ?? 0);
+        if ($iter->count() > 0) {
+            $row = $iter->current();
+            $result['total_ram_mb'] = (int) ($row['total_ram']  ?? 0);
+            $result['total_vcpu']   = (int) ($row['total_vcpu'] ?? 0);
         }
 
         return $result;
