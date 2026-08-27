@@ -361,12 +361,20 @@ class Capacity
             $storageMb = 0;
 
             if (!empty($uuid)) {
-                // Find matching computer in GLPI
+                // Resolve the VM's inventory UUID to a Computer row.
+                // Restrict to entities the current session can access so that
+                // a VM migrated between entities cannot expose storage data from
+                // a Computer in an entity the viewer has no right to see.
+                // See security review finding LOW/Capacity.php:365.
                 $compIter = $DB->request([
                     'SELECT' => ['id'],
-                    'FROM' => 'glpi_computers',
-                    'WHERE' => ['uuid' => $uuid, 'is_deleted' => 0],
-                    'LIMIT' => 1,
+                    'FROM'   => 'glpi_computers',
+                    'WHERE'  => [
+                        'uuid'        => $uuid,
+                        'is_deleted'  => 0,
+                        'is_template' => 0,
+                    ] + getEntitiesRestrictCriteria('glpi_computers'),
+                    'LIMIT'  => 1,
                 ]);
 
                 if ($compIter->count() > 0) {
