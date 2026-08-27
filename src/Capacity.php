@@ -313,24 +313,20 @@ class Capacity
 
         $result = ['total_ram_mb' => 0, 'total_vcpu' => 0];
 
-        $ramIter = $DB->request([
-            'SELECT' => [new QueryExpression('SUM(`ram`) AS `total_ram`')],
-            'FROM' => 'glpi_itemvirtualmachines',
+        // Both aggregates share the same table and WHERE clause — fetch in one query.
+        $iter = $DB->request([
+            'SELECT' => [
+                new QueryExpression('SUM(`ram`)  AS `total_ram`'),
+                new QueryExpression('SUM(`vcpu`) AS `total_vcpu`'),
+            ],
+            'FROM'  => 'glpi_itemvirtualmachines',
             'WHERE' => ['itemtype' => 'Computer', 'items_id' => $computerId, 'is_deleted' => 0],
         ]);
-        if ($ramIter->count() > 0) {
-            $row = $ramIter->current();
-            $result['total_ram_mb'] = (int) ($row['total_ram'] ?? 0);
-        }
 
-        $vcpuIter = $DB->request([
-            'SELECT' => [new QueryExpression('SUM(`vcpu`) AS `total_vcpu`')],
-            'FROM' => 'glpi_itemvirtualmachines',
-            'WHERE' => ['itemtype' => 'Computer', 'items_id' => $computerId, 'is_deleted' => 0],
-        ]);
-        if ($vcpuIter->count() > 0) {
-            $row = $vcpuIter->current();
-            $result['total_vcpu'] = (int) ($row['total_vcpu'] ?? 0);
+        if ($iter->count() > 0) {
+            $row = $iter->current();
+            $result['total_ram_mb'] = (int) ($row['total_ram']  ?? 0);
+            $result['total_vcpu']   = (int) ($row['total_vcpu'] ?? 0);
         }
 
         return $result;
@@ -361,12 +357,20 @@ class Capacity
             $storageMb = 0;
 
             if (!empty($uuid)) {
-                // Find matching computer in GLPI
+                // Resolve the VM's inventory UUID to a Computer row.
+                // Restrict to entities the current session can access so that
+                // a VM migrated between entities cannot expose storage data from
+                // a Computer in an entity the viewer has no right to see.
+                // See security review finding LOW/Capacity.php:365.
                 $compIter = $DB->request([
                     'SELECT' => ['id'],
-                    'FROM' => 'glpi_computers',
-                    'WHERE' => ['uuid' => $uuid, 'is_deleted' => 0],
-                    'LIMIT' => 1,
+                    'FROM'   => 'glpi_computers',
+                    'WHERE'  => [
+                        'uuid'        => $uuid,
+                        'is_deleted'  => 0,
+                        'is_template' => 0,
+                    ] + getEntitiesRestrictCriteria('glpi_computers'),
+                    'LIMIT'  => 1,
                 ]);
 
                 if ($compIter->count() > 0) {

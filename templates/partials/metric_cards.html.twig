@@ -65,7 +65,7 @@
       </div>
       <div class="card-body text-center vc-card-body">
         <p class="display-6 fw-bold mb-1 vc-metric-value">{{ phys_storage_disp }}</p>
-        <p class="text-muted small mb-0">{{ drive_count }} {{ drive_count == 1 ? 'drive' : 'drives' }}</p>
+        <p class="text-muted small mb-0">{{ drive_count }} {{ drive_count == 1 ? i18n.drive_singular : i18n.drive_plural }}</p>
       </div>
     </div>
   </div>
@@ -78,10 +78,10 @@
       </div>
       <div class="card-body text-center vc-card-body">
         <p class="display-6 fw-bold mb-1 vc-metric-value">
-          {{ log_total_mb > 0 ? disk_used_pct ~ '% used' : i18n.not_available }}
+          {{ log_total_mb > 0 ? disk_used_pct ~ i18n.pct_used_suffix : i18n.not_available }}
         </p>
         <p class="text-muted small mb-0">
-          {{ log_total_mb > 0 ? log_used_gb ~ ' GB · ' ~ log_free_gb ~ ' GB free' : 'No volume data' }}
+          {{ log_total_mb > 0 ? log_used_gb ~ ' GB · ' ~ log_free_gb ~ ' GB ' ~ i18n.free : i18n.no_volume_data }}
         </p>
       </div>
     </div>

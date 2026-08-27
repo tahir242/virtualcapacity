@@ -92,18 +92,16 @@ class CapacityRenderer
         $vms = Capacity::getLinkedVMs($computerId);
 
         // ── 1b. Computer name & toolbar URLs ──────────────────────────
+        // Do NOT pre-escape here: Twig auto-escapes every {{ }} expression.
+        // Pre-escaping would produce double-encoded output (e.g. R&amp;D-host01).
         $computer = new Computer();
         $computerName = '';
         $backUrl = '';
         if ($computer->getFromDB($computerId)) {
-            $computerName = htmlspecialchars($computer->getName(), ENT_QUOTES, 'UTF-8');
-            $backUrl = htmlspecialchars(Computer::getFormURLWithID($computerId), ENT_QUOTES, 'UTF-8');
+            $computerName = $computer->getName();
+            $backUrl = Computer::getFormURLWithID($computerId);
         }
-        $reportUrl = htmlspecialchars(
-            Plugin::getWebDir('virtualcapacity') . '/front/report.php?computers_id=' . $computerId,
-            ENT_QUOTES,
-            'UTF-8'
-        );
+        $reportUrl = Plugin::getWebDir('virtualcapacity') . '/front/report.php?computers_id=' . $computerId;
         $generatedAt = $printMode ? Html::convDateTime(date('Y-m-d H:i:s')) : '';
 
         // ── 2. Logical storage aggregates ────────────────────────────
@@ -377,8 +375,16 @@ class CapacityRenderer
             'no_drives' => __('No physical hard drives found for this host.', 'virtualcapacity'),
             'no_volumes' => __('No logical volumes found for this host.', 'virtualcapacity'),
             'vcpus_allocated' => __('vCPUs allocated', 'virtualcapacity'),
-            'cores' => __('cores', 'virtualcapacity'),
-            'not_available' => __('N/A', 'virtualcapacity'),
+            'cores'           => __('cores', 'virtualcapacity'),
+            'not_available'   => __('N/A', 'virtualcapacity'),
+            // Strings previously hardcoded in Twig templates
+            'capacity_report_title' => __('Capacity Report — %s', 'virtualcapacity'),
+            'generated_at_label'    => __('Generated: %s', 'virtualcapacity'),
+            'drive_singular'        => __('drive', 'virtualcapacity'),
+            'drive_plural'          => __('drives', 'virtualcapacity'),
+            'pct_used_suffix'       => __('% used', 'virtualcapacity'),
+            'no_volume_data'        => __('No volume data', 'virtualcapacity'),
+            'used_label'            => __('used', 'virtualcapacity'),
         ];
     }
 }

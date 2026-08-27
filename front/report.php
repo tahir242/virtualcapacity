@@ -38,7 +38,10 @@ declare(strict_types=1);
 //          Accessible via URL:
 //            /plugins/virtualcapacity/front/report.php?computers_id=<id>
 //
-//          Authentication is required (Session::checkLoginUser()).
+//          Authentication: handled by GLPI 11 framework (all non-stateless
+//          plugin routes are authenticated before the script is executed).
+//          Authorization: Computer::can($id, READ) — enforces both the
+//          global right and the per-object entity check.
 //          All rendering is delegated to CapacityRenderer::render() so
 //          the view logic stays in the presentation layer.
 // ----------------------------------------------------------------------
@@ -49,7 +52,10 @@ use GlpiPlugin\Virtualcapacity\CapacityRenderer;
 include '../../../inc/includes.php';
 
 // ---- Authentication check -------------------------------------------
-Session::checkLoginUser();
+// Note: GLPI 11 authenticates all non-stateless plugin routes before
+// executing the script. Session::checkLoginUser() is therefore not needed
+// here and has been removed. The authoritative security control is the
+// per-object can($id, READ) check below.
 
 // ---- Input validation -----------------------------------------------
 $computersId = (int) ($_GET['computers_id'] ?? 0);
@@ -60,16 +66,17 @@ if ($computersId <= 0) {
     );
 }
 
-// ---- Load computer record -------------------------------------------
+// ---- Authorization: per-object check (entity-aware) -----------------
+// Computer::can($id, READ) calls canView() AND canViewItem() → checkEntity()
+// → Session::haveAccessToEntity(). The global canView() alone does not
+// enforce entity boundaries — see security review finding HIGH/report.php:65.
 $computer = new Computer();
-if (!$computer->getFromDB($computersId) || !$computer->canView()) {
-    throw new \Glpi\Exception\Http\BadRequestHttpException(
-        __('Access denied or computer not found.', 'virtualcapacity')
-    );
+if (!$computer->can($computersId, READ)) {
+    throw new \Glpi\Exception\Http\AccessDeniedHttpException();
 }
 
-$computerName = htmlspecialchars($computer->getName(), ENT_QUOTES, 'UTF-8');
-$pageTitle = sprintf(__('Capacity Report — %s', 'virtualcapacity'), $computerName);
+// Html::header() takes plain text, not HTML — no pre-escaping needed.
+$pageTitle = sprintf(__('Capacity Report — %s', 'virtualcapacity'), $computer->getName());
 
 // ---- HTML header ----------------------------------------------------
 Html::header(
