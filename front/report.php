@@ -60,12 +60,13 @@ if ($computersId <= 0) {
     );
 }
 
-// ---- Load computer record -------------------------------------------
+// ---- Authorization: per-object check (entity-aware) -----------------
+// Computer::can($id, READ) calls canView() AND canViewItem() → checkEntity()
+// → Session::haveAccessToEntity(). The global canView() alone does not
+// enforce entity boundaries — see security review finding HIGH/report.php:65.
 $computer = new Computer();
-if (!$computer->getFromDB($computersId) || !$computer->canView()) {
-    throw new \Glpi\Exception\Http\BadRequestHttpException(
-        __('Access denied or computer not found.', 'virtualcapacity')
-    );
+if (!$computer->can($computersId, READ)) {
+    throw new \Glpi\Exception\Http\AccessDeniedHttpException();
 }
 
 $computerName = htmlspecialchars($computer->getName(), ENT_QUOTES, 'UTF-8');
