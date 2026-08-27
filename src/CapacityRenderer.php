@@ -92,18 +92,16 @@ class CapacityRenderer
         $vms = Capacity::getLinkedVMs($computerId);
 
         // ── 1b. Computer name & toolbar URLs ──────────────────────────
+        // Do NOT pre-escape here: Twig auto-escapes every {{ }} expression.
+        // Pre-escaping would produce double-encoded output (e.g. R&amp;D-host01).
         $computer = new Computer();
         $computerName = '';
         $backUrl = '';
         if ($computer->getFromDB($computerId)) {
-            $computerName = htmlspecialchars($computer->getName(), ENT_QUOTES, 'UTF-8');
-            $backUrl = htmlspecialchars(Computer::getFormURLWithID($computerId), ENT_QUOTES, 'UTF-8');
+            $computerName = $computer->getName();
+            $backUrl = Computer::getFormURLWithID($computerId);
         }
-        $reportUrl = htmlspecialchars(
-            Plugin::getWebDir('virtualcapacity') . '/front/report.php?computers_id=' . $computerId,
-            ENT_QUOTES,
-            'UTF-8'
-        );
+        $reportUrl = Plugin::getWebDir('virtualcapacity') . '/front/report.php?computers_id=' . $computerId;
         $generatedAt = $printMode ? Html::convDateTime(date('Y-m-d H:i:s')) : '';
 
         // ── 2. Logical storage aggregates ────────────────────────────

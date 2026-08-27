@@ -75,8 +75,8 @@ if (!$computer->can($computersId, READ)) {
     throw new \Glpi\Exception\Http\AccessDeniedHttpException();
 }
 
-$computerName = htmlspecialchars($computer->getName(), ENT_QUOTES, 'UTF-8');
-$pageTitle = sprintf(__('Capacity Report — %s', 'virtualcapacity'), $computerName);
+// Html::header() takes plain text, not HTML — no pre-escaping needed.
+$pageTitle = sprintf(__('Capacity Report — %s', 'virtualcapacity'), $computer->getName());
 
 // ---- HTML header ----------------------------------------------------
 Html::header(
