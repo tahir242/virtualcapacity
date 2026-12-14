@@ -37,11 +37,10 @@ and the official [example plugin](https://github.com/pluginsGLPI/example).
 
 These need the maintainer's own accounts and cannot be automated here.
 
-1. **Publish release 1.1.0** (see [RELEASING.md](RELEASING.md)) so that the
-   `download_url` in `virtualcapacity.xml` works.
-2. **Refresh the screenshot** `misc/screenshots/capacity_tab.png` from a GLPI
-   running 1.1.0 (it still shows 1.0.0). Use a test instance or hide real
-   hostnames and serial numbers.
+1. **Publish the release** listed first in `virtualcapacity.xml` (see
+   [RELEASING.md](RELEASING.md)) so that its `download_url` works.
+2. **Screenshot**: `misc/screenshots/capacity_tab.png` shows the tab with
+   sample data (no real hosts). Replace it when the interface changes.
 3. **Submit to the Plugin Directory**: create an account on
    <https://plugins.glpi-project.org/>, open **Submit a plugin**, and give the
    **raw** URL of the XML file:

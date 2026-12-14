@@ -1,3 +1,8 @@
+# Always use LF line endings (the coding standard requires them), even with core.autocrlf.
+* text=auto eol=lf
+*.png binary
+*.mo binary
+
 # Keep development files out of GitHub's automatic "Source code" archives.
 # Marketplace packages are built separately (see docs/RELEASING.md).
 /.github            export-ignore

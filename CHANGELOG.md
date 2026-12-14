@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.1] — 2026-12-14
+
+### Fixed
+- The author is shown as plain text in GLPI's plugin list and Marketplace page; GLPI 11 escapes HTML there, so it read `Tahir Ali Channa [https://github.com/tahir242]`.
+
+### Added
+- Plugin icon (`logo.png`) shown in **Setup → Plugins**.
+- Up-to-date screenshot of the Resource Capacity tab.
+
 ## [1.1.0] — 2026-12-14
 
 ### Security
@@ -77,6 +86,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - GLPI 11.0.x
 - PHP 8.2+
 
-[Unreleased]: https://github.com/tahir242/virtualcapacity/compare/1.1.0...HEAD
+[Unreleased]: https://github.com/tahir242/virtualcapacity/compare/1.1.1...HEAD
+[1.1.1]: https://github.com/tahir242/virtualcapacity/compare/1.1.0...1.1.1
 [1.1.0]: https://github.com/tahir242/virtualcapacity/compare/v1.0.0...1.1.0
 [1.0.0]: https://github.com/tahir242/virtualcapacity/releases/tag/v1.0.0
