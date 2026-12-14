@@ -30,7 +30,7 @@ Thumbs.db
 
 # phpunit
 .phpunit.result.cache
-phpunit.xml
+phpunit.xml.dist.local
 
 # Node (if any front-end tooling is added later)
 node_modules/
@@ -44,3 +44,9 @@ npm-debug.log*
 # Local dev overrides
 .env
 .env.local
+
+# PHPUnit cache
+.phpunit.cache/
+
+# Release packages built by vendor/bin/plugin-release
+/dist/
