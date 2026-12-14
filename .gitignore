@@ -50,3 +50,6 @@ npm-debug.log*
 
 # Release packages built by vendor/bin/plugin-release
 /dist/
+
+# Local notes, not part of the repository
+/docs/

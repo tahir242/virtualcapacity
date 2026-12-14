@@ -24,7 +24,7 @@ machines, in GLPI. It adds a **Resource Capacity** tab to every computer
 that hosts virtual machines, comparing the host's physical resources with what
 its VMs are allocated — no extra agent, no extra database tables.
 
-![The Resource Capacity tab on a hypervisor](misc/screenshots/capacity_tab.png)
+![The Resource Capacity tab on a hypervisor (sample data)](misc/screenshots/capacity_tab.png)
 
 ## Features
 

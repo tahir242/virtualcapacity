@@ -93,7 +93,15 @@ Commit messages follow [Conventional Commits](https://www.conventionalcommits.or
 
 ## Releases
 
-See [docs/RELEASING.md](docs/RELEASING.md).
+Releases follow [Semantic Versioning](https://semver.org/) and are tagged from
+`main` with the plain version number (`1.2.0`, not `v1.2.0`):
+
+1. Set the version in `setup.php`, add a `<version>` entry to
+   `virtualcapacity.xml`, and move the **[Unreleased]** changelog entries
+   under the new version.
+2. Push the tag. The Release workflow checks that the three versions match,
+   builds `glpi-virtualcapacity-<version>.tar.bz2` and creates a draft release.
+3. Review the draft and publish it.
 
 ## Licence
 
