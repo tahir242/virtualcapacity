@@ -118,9 +118,12 @@
                   <td class="text-end">{{ vol.total_disp }}</td>
                   <td class="text-end">{{ vol.free_disp }}</td>
                   <td class="vc-col-bar-sm">
-                    <div class="progress vc-progress-sm" role="progressbar"
-                         aria-valuenow="{{ vol.used_pct }}" aria-valuemin="0" aria-valuemax="100">
-                      <div class="progress-bar {{ vol.bar_class }}" style="width:{{ vol.used_pct }}%;">{{ vol.used_pct }}%</div>
+                    <div class="vc-bar-cell">
+                      <div class="progress vc-progress-sm" role="progressbar"
+                           aria-valuenow="{{ vol.used_pct }}" aria-valuemin="0" aria-valuemax="100">
+                        <div class="progress-bar {{ vol.bar_class }}" style="width:{{ vol.used_pct }}%;"></div>
+                      </div>
+                      <span class="vc-bar-value">{{ vol.used_pct }}%</span>
                     </div>
                   </td>
                 </tr>

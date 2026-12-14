@@ -129,6 +129,27 @@
     transition: width 0.45s ease-in-out;
 }
 
+/* Table bars: the percentage sits next to the bar, so it stays readable
+   however narrow the bar is (a 3 % bar is too small to hold its label). */
+.vc-tab .vc-bar-cell {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.vc-tab .vc-bar-cell .progress {
+    flex: 1 1 auto;
+}
+
+.vc-tab .vc-bar-value {
+    flex: 0 0 auto;
+    min-width: 2.75rem;
+    text-align: end;
+    font-size: 0.76rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
 /* =========================================================================
    4. Tables
    ========================================================================= */

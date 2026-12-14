@@ -109,6 +109,26 @@ final class TemplateRenderTest extends TestCase
         self::assertStringContainsString('No virtual machines linked to this host.', $html);
     }
 
+    public function testSmallBarLabelsSitOutsideTheBar(): void
+    {
+        $html = $this->render(Fixtures::host([
+            'alloc_ram_mb' => 4096,
+            'vms' => [['name' => 'small-vm', 'ram' => 4096, 'vcpu' => 1, 'storage' => 0]],
+            'volumes' => [
+                ['name' => 'C:', 'mountpoint' => 'C:', 'filesystem' => 'NTFS', 'totalsize_mb' => 100000, 'freesize_mb' => 95000],
+            ],
+        ]));
+
+        // A 3 % bar is too narrow to hold its own label, so the label is beside it.
+        self::assertStringContainsString('<span class="vc-bar-value">3%</span>', $html);
+        self::assertStringContainsString('<span class="vc-bar-value">5%</span>', $html);
+        self::assertDoesNotMatchRegularExpression(
+            '/vc-progress-sm[^>]*>\s*<div class="progress-bar[^"]*"[^>]*>\s*\d/',
+            $html,
+            'Small table bars must not hold their own label',
+        );
+    }
+
     public function testInventoryValuesAreEscaped(): void
     {
         $payload = '<script>alert(1)</script>';

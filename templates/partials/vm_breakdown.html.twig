@@ -74,9 +74,12 @@
                   </td>
                   <td class="vc-col-bar">
                     {% if has_ram_data %}
-                    <div class="progress vc-progress-sm" role="progressbar" aria-label="{{ i18n.ram_share }} — {{ vm.name }}"
-                         aria-valuenow="{{ vm.ram_bar_pct }}" aria-valuemin="0" aria-valuemax="100">
-                      <div class="progress-bar {{ vm.bar_class }}" style="width:{{ vm.ram_bar_pct }}%;">{{ vm.ram_pct }}%</div>
+                    <div class="vc-bar-cell">
+                      <div class="progress vc-progress-sm" role="progressbar" aria-label="{{ i18n.ram_share }} — {{ vm.name }}"
+                           aria-valuenow="{{ vm.ram_bar_pct }}" aria-valuemin="0" aria-valuemax="100">
+                        <div class="progress-bar {{ vm.bar_class }}" style="width:{{ vm.ram_bar_pct }}%;"></div>
+                      </div>
+                      <span class="vc-bar-value">{{ vm.ram_pct }}%</span>
                     </div>
                     {% else %}
                       <span class="text-muted">{{ i18n.not_available }}</span>

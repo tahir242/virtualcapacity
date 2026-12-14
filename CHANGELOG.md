@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Percentages in the VM "RAM share" and volume "Usage" bars were cut off when the bar was narrow (e.g. "6%" showed as "6"); they are now shown next to the bar.
+
 ## [1.1.1] — 2026-12-14
 
 ### Fixed
