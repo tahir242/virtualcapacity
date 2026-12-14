@@ -39,7 +39,7 @@ use GlpiPlugin\Virtualcapacity\CapacityTab;
  * requirements). The install/uninstall lifecycle lives in hook.php.
  */
 
-define('PLUGIN_VIRTUALCAPACITY_VERSION', '1.1.1');
+define('PLUGIN_VIRTUALCAPACITY_VERSION', '1.1.2');
 
 /** Minimal GLPI version, inclusive */
 define('PLUGIN_VIRTUALCAPACITY_MIN_GLPI', '11.0.0');

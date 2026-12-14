@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.2] — 2026-12-14
+
 ### Fixed
 - Percentages in the VM "RAM share" and volume "Usage" bars were cut off when the bar was narrow (e.g. "6%" showed as "6"); they are now shown next to the bar.
 
@@ -90,7 +92,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - GLPI 11.0.x
 - PHP 8.2+
 
-[Unreleased]: https://github.com/tahir242/virtualcapacity/compare/1.1.1...HEAD
+[Unreleased]: https://github.com/tahir242/virtualcapacity/compare/1.1.2...HEAD
+[1.1.2]: https://github.com/tahir242/virtualcapacity/compare/1.1.1...1.1.2
 [1.1.1]: https://github.com/tahir242/virtualcapacity/compare/1.1.0...1.1.1
 [1.1.0]: https://github.com/tahir242/virtualcapacity/compare/v1.0.0...1.1.0
 [1.0.0]: https://github.com/tahir242/virtualcapacity/releases/tag/v1.0.0
