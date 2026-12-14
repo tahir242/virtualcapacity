@@ -59,8 +59,8 @@ define('PLUGIN_VIRTUALCAPACITY_MAX_GLPI', '11.0.99');
 /** Plugin root directory */
 define('PLUGIN_VIRTUALCAPACITY_DIR', __DIR__);
 
-/** Plugin web root (for asset URLs) */
-define('PLUGIN_VIRTUALCAPACITY_WEBDIR', Plugin::getWebDir('virtualcapacity', true));
+// No web-root constant: Plugin::getWebDir() is deprecated in GLPI 11, where
+// plugin files are always served from /plugins/virtualcapacity/.
 
 // -----------------------------------------------------------------------
 // 2. Init Hook — Called on every page load when the plugin is active

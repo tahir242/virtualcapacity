@@ -45,7 +45,6 @@ namespace GlpiPlugin\Virtualcapacity;
 use Computer;
 use Glpi\Application\View\TemplateRenderer;
 use Html;
-use Plugin;
 
 /**
  * Class CapacityRenderer
@@ -80,6 +79,8 @@ class CapacityRenderer
      */
     public static function render(int $computerId, bool $printMode = false): void
     {
+        global $CFG_GLPI;
+
         // ── 1. Raw data ───────────────────────────────────────────────
         $physRamMb = Capacity::getPhysicalRam($computerId);
         $physCores = Capacity::getPhysicalCores($computerId);
@@ -101,28 +102,55 @@ class CapacityRenderer
             $computerName = $computer->getName();
             $backUrl = Computer::getFormURLWithID($computerId);
         }
-        $reportUrl = Plugin::getWebDir('virtualcapacity') . '/front/report.php?computers_id=' . $computerId;
+        // GLPI 11 serves every plugin's public files under /plugins/<key>/;
+        // Plugin::getWebDir() is deprecated there.
+        $reportUrl = ($CFG_GLPI['root_doc'] ?? '') . '/plugins/virtualcapacity/front/report.php?computers_id=' . $computerId;
         $generatedAt = $printMode ? Html::convDateTime(date('Y-m-d H:i:s')) : '';
 
-        // ── 2. Logical storage aggregates ────────────────────────────
+        // ── 2. Logical volumes — sanitise and aggregate ───────────────
+        // Inventory can report free > total (stale or bad agent data):
+        // clamp so used space never goes negative.
         $logTotalMb = 0;
         $logFreeMb = 0;
+        $volsView = [];
         foreach ($logicalVols as $vol) {
-            $logTotalMb += $vol['totalsize_mb'];
-            $logFreeMb += $vol['freesize_mb'];
+            $totalMb = $vol['totalsize_mb'];
+            $freeMb = max(0, min($vol['freesize_mb'], $totalMb));
+            $usedMb = $totalMb - $freeMb;
+            $logTotalMb += $totalMb;
+            $logFreeMb += $freeMb;
+            $volPct = self::percent($usedMb, $totalMb);
+            $volsView[] = [
+                'name' => $vol['name'],
+                'filesystem' => $vol['filesystem'],
+                'total_disp' => self::formatStorage($totalMb),
+                'free_disp' => self::formatStorage($freeMb),
+                'used_pct' => $volPct,
+                'bar_class' => self::usageBarClass($volPct),
+            ];
         }
-        $logUsedMb = max(0, $logTotalMb - $logFreeMb);
+        $logUsedMb = $logTotalMb - $logFreeMb;
 
         // ── 3. RAM & CPU derived values ───────────────────────────────
-        $availRamMb = max(0, $physRamMb - $allocRamMb);
-        $availCores = max(0, $physCores - $allocVcpu);
-        $ramUsedPct = ($physRamMb > 0) ? min(100, (int) round($allocRamMb / $physRamMb * 100)) : 0;
-        $coreUsedPct = ($physCores > 0) ? min(100, (int) round($allocVcpu / $physCores * 100)) : 0;
-        $ramAvailPct = 100 - $ramUsedPct;
-        $coreAvailPct = 100 - $coreUsedPct;
+        // Percentages are NOT capped: allocating more than the host has
+        // (overcommit) is common on hypervisors and must be visible.
+        // Only the progress-bar width is capped at 100.
+        $hasRamData = $physRamMb > 0;
+        $hasCpuData = $physCores > 0;
+
+        $availRamMb = $physRamMb - $allocRamMb;       // negative = overcommitted
+        $availCores = $physCores - $allocVcpu;        // negative = overcommitted
+        $ramOvercommit = $hasRamData && $availRamMb < 0;
+        $cpuOvercommit = $hasCpuData && $availCores < 0;
+
+        $ramUsedPct = self::percent($allocRamMb, $physRamMb);
+        $coreUsedPct = self::percent($allocVcpu, $physCores);
+        $ramAvailPct = max(0, 100 - $ramUsedPct);
+        $coreAvailPct = max(0, 100 - $coreUsedPct);
+        $cpuRatio = $hasCpuData ? number_format($allocVcpu / $physCores, 1) : '';
 
         // ── 4. Storage derived values ─────────────────────────────────
-        $diskUsedPct = ($logTotalMb > 0) ? min(100, (int) round($logUsedMb / $logTotalMb * 100)) : 0;
+        $diskUsedPct = self::percent($logUsedMb, $logTotalMb);
         $diskFreePct = 100 - $diskUsedPct;
 
         // ── 5. Card colour classes for storage summary card ───────────
@@ -144,35 +172,17 @@ class CapacityRenderer
             ];
         }
 
-        // ── 7. Logical volumes — pre-compute per-row display values ───
-        $volsTotalMb = 0;
-        $volsFreeMb = 0;
-        $volsView = [];
-        foreach ($logicalVols as $vol) {
-            $totalMb = $vol['totalsize_mb'];
-            $freeMb = $vol['freesize_mb'];
-            $usedMb = $totalMb - $freeMb;
-            $volsTotalMb += $totalMb;
-            $volsFreeMb += $freeMb;
-            $volPct = ($totalMb > 0) ? min(100, (int) round($usedMb / $totalMb * 100)) : 0;
-            $volsView[] = [
-                'name' => $vol['name'],
-                'filesystem' => $vol['filesystem'],
-                'total_disp' => self::formatStorage($totalMb),
-                'free_disp' => self::formatStorage($freeMb),
-                'used_pct' => $volPct,
-                'bar_class' => self::usageBarClass($volPct),
-            ];
-        }
-        $volsUsedMb = $volsTotalMb - $volsFreeMb;
-
-        // ── 8. VMs — pre-compute per-row display values ───────────────
+        // ── 7. VMs — pre-compute per-row display values ───────────────
         $allocStorageMb = 0;
+        $unknownStorageCount = 0;
         $vmsView = [];
         foreach ($vms as $vm) {
             $vmRamMb = $vm['ram'];
-            $vmPct = ($physRamMb > 0) ? min(100, (int) round($vmRamMb / $physRamMb * 100)) : 0;
+            $vmPct = self::percent($vmRamMb, $physRamMb);
             $allocStorageMb += $vm['storage'];
+            if ($vm['storage'] <= 0) {
+                $unknownStorageCount++;
+            }
             $vmsView[] = [
                 'name' => $vm['name'],
                 'ram_mb' => $vmRamMb,
@@ -181,16 +191,33 @@ class CapacityRenderer
                 'storage_mb' => $vm['storage'],
                 'storage_disp' => self::formatStorage($vm['storage']),
                 'ram_pct' => $vmPct,
+                'ram_bar_pct' => min(100, $vmPct),
                 'bar_class' => self::usageBarClass($vmPct),
             ];
         }
-        $availStorageMb = max(0, $physStorageMb - $allocStorageMb);
 
-        // ── 9. VM count label ─────────────────────────────────────────
+        // Unallocated storage is only meaningful when every VM's storage is
+        // known: a VM whose disks could not be resolved would otherwise count
+        // as 0 and overstate what is left.
+        if ($physStorageMb <= 0) {
+            $availStorageDisp = __('N/A', 'virtualcapacity');
+        } elseif ($unknownStorageCount > 0) {
+            $availStorageDisp = __('Unknown', 'virtualcapacity');
+        } else {
+            $availStorageDisp = self::formatStorage(max(0, $physStorageMb - $allocStorageMb));
+        }
+        $storageUnknownNote = $unknownStorageCount > 0
+            ? sprintf(
+                __('VMs with unknown storage: %d. Unallocated storage cannot be calculated.', 'virtualcapacity'),
+                $unknownStorageCount
+            )
+            : '';
+
+        // ── 8. VM count label ─────────────────────────────────────────
         $vmCount = count($vms);
         $vmCountLabel = sprintf(_n('%d VM', '%d VMs', $vmCount, 'virtualcapacity'), $vmCount);
 
-        // ── 10. Render via Twig ───────────────────────────────────────
+        // ── 9. Render via Twig ────────────────────────────────────────
         TemplateRenderer::getInstance()->display(
             '@virtualcapacity/capacity_tab.html.twig',
             [
@@ -203,21 +230,31 @@ class CapacityRenderer
                 'generated_at' => $generatedAt,
 
                 // RAM card & progress
+                'has_ram_data' => $hasRamData,
+                'ram_overcommit' => $ramOvercommit,
                 'phys_ram_mb' => $physRamMb,
                 'phys_ram_gb' => number_format($physRamMb / 1024, 1),
                 'alloc_ram_mb' => $allocRamMb,
                 'alloc_ram_gb' => number_format($allocRamMb / 1024, 1),
-                'avail_ram_mb' => $availRamMb,
-                'avail_ram_gb' => number_format($availRamMb / 1024, 1),
+                'avail_ram_mb' => max(0, $availRamMb),
+                'avail_ram_gb' => number_format(max(0, $availRamMb) / 1024, 1),
+                'over_ram_mb' => max(0, -$availRamMb),
+                'over_ram_gb' => number_format(max(0, -$availRamMb) / 1024, 1),
                 'ram_used_pct' => $ramUsedPct,
+                'ram_bar_pct' => min(100, $ramUsedPct),
                 'ram_avail_pct' => $ramAvailPct,
                 'ram_bar_class' => self::usageBarClass($ramUsedPct),
 
                 // CPU card & progress
+                'has_cpu_data' => $hasCpuData,
+                'cpu_overcommit' => $cpuOvercommit,
                 'phys_cores' => $physCores,
                 'alloc_vcpu' => $allocVcpu,
-                'avail_cores' => $availCores,
+                'avail_cores' => max(0, $availCores),
+                'over_vcpu' => max(0, -$availCores),
+                'cpu_ratio' => $cpuRatio,
                 'core_used_pct' => $coreUsedPct,
+                'core_bar_pct' => min(100, $coreUsedPct),
                 'core_avail_pct' => $coreAvailPct,
                 'core_bar_class' => self::usageBarClass($coreUsedPct),
 
@@ -240,19 +277,16 @@ class CapacityRenderer
 
                 // Volumes table
                 'logical_vols' => $volsView,
-                'vols_total_disp' => self::formatStorage($volsTotalMb),
-                'vols_free_disp' => self::formatStorage($volsFreeMb),
-                'vols_used_disp' => self::formatStorage($volsUsedMb),
+                'vols_total_disp' => self::formatStorage($logTotalMb),
+                'vols_free_disp' => self::formatStorage($logFreeMb),
+                'vols_used_disp' => self::formatStorage($logUsedMb),
 
                 // VM table
                 'vms' => $vmsView,
                 'vm_count_label' => $vmCountLabel,
-                'alloc_storage_disp' => $allocStorageMb > 0
-                                            ? self::formatStorage($allocStorageMb)
-                                            : '0 GB',
-                'avail_storage_disp' => $physStorageMb > 0
-                                            ? self::formatStorage($availStorageMb)
-                                            : '0 GB',
+                'alloc_storage_disp' => self::formatStorage($allocStorageMb),
+                'avail_storage_disp' => $availStorageDisp,
+                'storage_unknown_note' => $storageUnknownNote,
 
                 // i18n strings
                 'i18n' => self::buildI18n(),
@@ -263,6 +297,26 @@ class CapacityRenderer
     // ------------------------------------------------------------------
     // Public helpers (reusable outside this class)
     // ------------------------------------------------------------------
+
+    /**
+     * Returns $part as a whole-number percentage of $whole.
+     *
+     * Not capped at 100 (overcommit is reported as e.g. 200) and never
+     * negative. Returns 0 when $whole is 0.
+     *
+     * @param int $part  Used / allocated amount
+     * @param int $whole Total amount
+     *
+     * @return int Percentage, 0 or more
+     */
+    public static function percent(int $part, int $whole): int
+    {
+        if ($whole <= 0 || $part <= 0) {
+            return 0;
+        }
+
+        return (int) round($part / $whole * 100);
+    }
 
     /**
      * Returns a Bootstrap progress-bar background class based on usage %.
@@ -385,6 +439,14 @@ class CapacityRenderer
             'pct_used_suffix'       => __('% used', 'virtualcapacity'),
             'no_volume_data'        => __('No volume data', 'virtualcapacity'),
             'used_label'            => __('used', 'virtualcapacity'),
+            // Overcommit, missing-data and storage states
+            'total'                 => __('Total', 'virtualcapacity'),
+            'overcommitted'         => __('Overcommitted', 'virtualcapacity'),
+            'over_by'               => __('Over by', 'virtualcapacity'),
+            'physical_cores'        => __('physical cores', 'virtualcapacity'),
+            'vcpu_ratio'            => __('vCPU:core ratio %s:1', 'virtualcapacity'),
+            'no_ram_data'           => __('No memory recorded for this host.', 'virtualcapacity'),
+            'no_cpu_data'           => __('No processor cores recorded for this host.', 'virtualcapacity'),
         ];
     }
 }

@@ -26,33 +26,54 @@
       </div>
       <div class="card-body text-center vc-card-body">
         <p class="display-6 fw-bold mb-1 vc-metric-value">{{ alloc_ram_gb }} GB</p>
-        <p class="text-muted small mb-0">{{ alloc_ram_mb }} MB · {{ ram_used_pct }}%</p>
+        <p class="text-muted small mb-0">{{ alloc_ram_mb }} MB{% if has_ram_data %} · {{ ram_used_pct }}%{% endif %}</p>
       </div>
     </div>
   </div>
 
-  {# 3. Available RAM #}
+  {# 3. Available RAM — red "overcommitted" state when VMs exceed physical RAM #}
   <div class="col-12 col-md-6 col-xl-2">
     <div class="card h-100 border-0 shadow-sm">
-      <div class="card-header bg-success text-white fw-semibold vc-card-header">
-        <i class="fas fa-check-circle me-1"></i> {{ i18n.available_ram }}
-      </div>
-      <div class="card-body text-center vc-card-body">
-        <p class="display-6 fw-bold mb-1 vc-metric-value text-success">{{ avail_ram_gb }} GB</p>
-        <p class="text-muted small mb-0">{{ avail_ram_mb }} MB · {{ ram_avail_pct }}%</p>
-      </div>
+      {% if ram_overcommit %}
+        <div class="card-header bg-danger text-white fw-semibold vc-card-header">
+          <i class="fas fa-exclamation-triangle me-1"></i> {{ i18n.overcommitted }}
+        </div>
+        <div class="card-body text-center vc-card-body">
+          <p class="display-6 fw-bold mb-1 vc-metric-value text-danger">+{{ over_ram_gb }} GB</p>
+          <p class="text-muted small mb-0">{{ i18n.over_by }} {{ over_ram_mb }} MB · {{ ram_used_pct }}%</p>
+        </div>
+      {% else %}
+        <div class="card-header bg-success text-white fw-semibold vc-card-header">
+          <i class="fas fa-check-circle me-1"></i> {{ i18n.available_ram }}
+        </div>
+        <div class="card-body text-center vc-card-body">
+          {% if has_ram_data %}
+            <p class="display-6 fw-bold mb-1 vc-metric-value text-success">{{ avail_ram_gb }} GB</p>
+            <p class="text-muted small mb-0">{{ avail_ram_mb }} MB · {{ ram_avail_pct }}%</p>
+          {% else %}
+            <p class="display-6 fw-bold mb-1 vc-metric-value text-muted">{{ i18n.not_available }}</p>
+            <p class="text-muted small mb-0">{{ i18n.no_ram_data }}</p>
+          {% endif %}
+        </div>
+      {% endif %}
     </div>
   </div>
 
-  {# 4. CPU Cores #}
+  {# 4. CPU Cores — physical cores, with vCPU allocation and ratio below #}
   <div class="col-12 col-md-6 col-xl-2">
     <div class="card h-100 border-0 shadow-sm">
-      <div class="card-header bg-info text-white fw-semibold vc-card-header">
+      <div class="card-header {{ cpu_overcommit ? 'bg-danger text-white' : 'bg-info' }} fw-semibold vc-card-header">
         <i class="fas fa-microchip me-1"></i> {{ i18n.cpu_cores }}
       </div>
       <div class="card-body text-center vc-card-body">
-        <p class="display-6 fw-bold mb-1 vc-metric-value">{{ avail_cores }} / {{ phys_cores }}</p>
-        <p class="text-muted small mb-0">{{ alloc_vcpu }} {{ i18n.vcpus_allocated }}</p>
+        {% if has_cpu_data %}
+          <p class="display-6 fw-bold mb-1 vc-metric-value">{{ phys_cores }}</p>
+          <p class="text-muted small mb-0">{{ i18n.physical_cores }} · {{ alloc_vcpu }} {{ i18n.vcpus_allocated }}</p>
+          <p class="small mb-0 {{ cpu_overcommit ? 'text-danger fw-semibold' : 'text-muted' }}">{{ i18n.vcpu_ratio|format(cpu_ratio) }}</p>
+        {% else %}
+          <p class="display-6 fw-bold mb-1 vc-metric-value text-muted">{{ i18n.not_available }}</p>
+          <p class="text-muted small mb-0">{{ alloc_vcpu }} {{ i18n.vcpus_allocated }}</p>
+        {% endif %}
       </div>
     </div>
   </div>

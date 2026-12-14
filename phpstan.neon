@@ -22,7 +22,6 @@ parameters:
         - PLUGIN_VIRTUALCAPACITY_MIN_GLPI
         - PLUGIN_VIRTUALCAPACITY_MAX_GLPI
         - PLUGIN_VIRTUALCAPACITY_DIR
-        - PLUGIN_VIRTUALCAPACITY_WEBDIR
         - GLPI_PLUGIN_DOC_DIR
 
     # Report unmatched ignored errors (keeps config clean)

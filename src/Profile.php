@@ -33,7 +33,8 @@
 // ----------------------------------------------------------------------
 // Author:  Tahir Ali Channa
 // Purpose: Tab registration layer — registers the "Resource Capacity" tab
-//          on Computer objects and delegates rendering to CapacityRenderer.
+//          on Computer objects that host VMs and delegates rendering to
+//          CapacityRenderer.
 //          All data retrieval is handled by the Capacity data layer.
 // ----------------------------------------------------------------------
 
@@ -85,7 +86,14 @@ class Profile extends CommonGLPI
      */
     public function getTabNameForItem(CommonGLPI $item, $withtemplate = 0): string
     {
-        if ($item instanceof Computer && (int) $withtemplate === 0) {
+        // Only hypervisors (computers hosting at least one VM) get the tab:
+        // on a desktop or a guest VM every "allocated to VMs" figure is empty
+        // or misleading.
+        if (
+            $item instanceof Computer
+            && (int) $withtemplate === 0
+            && Capacity::countLinkedVMs((int) $item->getID()) > 0
+        ) {
             return '<span class="d-flex align-items-center">'
                 . '<i class="' . self::getIcon() . ' me-2"></i>'
                 . self::getTypeName()

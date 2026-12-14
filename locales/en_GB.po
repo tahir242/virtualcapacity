@@ -164,3 +164,30 @@ msgid "drive"
 msgid_plural "drives"
 msgstr[0] "drive"
 msgstr[1] "drives"
+
+msgid "Total"
+msgstr "Total"
+
+msgid "Overcommitted"
+msgstr "Overcommitted"
+
+msgid "Over by"
+msgstr "Over by"
+
+msgid "physical cores"
+msgstr "physical cores"
+
+msgid "vCPU:core ratio %s:1"
+msgstr "vCPU:core ratio %s:1"
+
+msgid "No memory recorded for this host."
+msgstr "No memory recorded for this host."
+
+msgid "No processor cores recorded for this host."
+msgstr "No processor cores recorded for this host."
+
+msgid "Unknown"
+msgstr "Unknown"
+
+msgid "VMs with unknown storage: %d. Unallocated storage cannot be calculated."
+msgstr "VMs with unknown storage: %d. Unallocated storage cannot be calculated."
