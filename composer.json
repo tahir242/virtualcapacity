@@ -31,8 +31,8 @@
         "php": ">=8.2"
     },
     "require-dev": {
-        "friendsofphp/php-cs-fixer": "^3.94",
-        "glpi-project/phpstan-glpi": "^1.1",
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "glpi-project/phpstan-glpi": "^1.5",
         "glpi-project/tools": "^0.8",
         "php-parallel-lint/php-parallel-lint": "^1.4",
         "phpunit/phpunit": "^11.5",
