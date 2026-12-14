@@ -9,9 +9,9 @@
  *
  * This file is part of Virtual Capacity.
  *
- * Virtual Capacity is free software; you can redistribute it and/or modify
+ * Virtual Capacity is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation; either version 2 of the License, or
+ * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
  * Virtual Capacity is distributed in the hope that it will be useful,
@@ -20,149 +20,96 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with Virtual Capacity. If not, see <http://www.gnu.org/licenses/>.
+ * along with Virtual Capacity. If not, see <https://www.gnu.org/licenses/>.
  * -------------------------------------------------------------------------
  * @copyright Copyright (C) 2022-2026 by Virtual Capacity plugin team.
- * @license   GPL v3+ https://www.gnu.org/licenses/gpl-3.0.html
+ * @license   GPLv3+ https://www.gnu.org/licenses/gpl-3.0.html
  * @link      https://github.com/tahir242/virtualcapacity
  * -------------------------------------------------------------------------
  */
 
-// ----------------------------------------------------------------------
-// Author:  Tahir Ali Channa
-// Purpose: setup.php — Required entry point for all GLPI plugins.
-//          Contains ONLY:
-//            1. Constants
-//            2. plugin_init_virtualcapacity()    — hook/tab registration
-//            3. plugin_version_virtualcapacity() — version metadata
-//            4. plugin_virtualcapacity_check_prerequisites()
-//            5. plugin_virtualcapacity_check_config()
-//
-//          Install/uninstall lifecycle is in hook.php (per GLPI guidelines).
-// ----------------------------------------------------------------------
-
 use Glpi\Plugin\Hooks;
-use GlpiPlugin\Virtualcapacity\Profile;
-
-// -----------------------------------------------------------------------
-// 1. Plugin Constants
-// -----------------------------------------------------------------------
-
-define('PLUGIN_VIRTUALCAPACITY_VERSION', '1.0.0');
-
-/** Minimum GLPI version (inclusive) */
-define('PLUGIN_VIRTUALCAPACITY_MIN_GLPI', '11.0.0');
-
-/** Maximum GLPI version (exclusive) */
-define('PLUGIN_VIRTUALCAPACITY_MAX_GLPI', '11.0.99');
-
-/** Plugin root directory */
-define('PLUGIN_VIRTUALCAPACITY_DIR', __DIR__);
-
-// No web-root constant: Plugin::getWebDir() is deprecated in GLPI 11, where
-// plugin files are always served from /plugins/virtualcapacity/.
-
-// -----------------------------------------------------------------------
-// 2. Init Hook — Called on every page load when the plugin is active
-// -----------------------------------------------------------------------
+use GlpiPlugin\Virtualcapacity\CapacityTab;
 
 /**
- * Registers GLPI hooks, CSS assets, and tab classes.
+ * setup.php — the entry point GLPI loads for every plugin.
  *
- * Per GLPI Plugin Guidelines this function must contain ONLY hook and
- * class registrations. Install/uninstall logic lives in hook.php.
+ * Contains only constants, plugin_init_virtualcapacity() (hook and tab
+ * registration) and plugin_version_virtualcapacity() (metadata and
+ * requirements). The install/uninstall lifecycle lives in hook.php.
+ */
+
+define('PLUGIN_VIRTUALCAPACITY_VERSION', '1.1.0');
+
+/** Minimal GLPI version, inclusive */
+define('PLUGIN_VIRTUALCAPACITY_MIN_GLPI', '11.0.0');
+
+/** Maximum GLPI version, exclusive */
+define('PLUGIN_VIRTUALCAPACITY_MAX_GLPI', '11.0.99');
+
+/** Minimal PHP version, inclusive (same as GLPI 11) */
+define('PLUGIN_VIRTUALCAPACITY_MIN_PHP', '8.2');
+
+/**
+ * Registers hooks, assets and the "Resource Capacity" tab.
  *
- * @return void
+ * Called by GLPI on every request while the plugin is active.
  */
 function plugin_init_virtualcapacity(): void
 {
-    global $PLUGIN_HOOKS, $CFG_GLPI;
+    /** @var array<string, array<string, mixed>> $PLUGIN_HOOKS */
+    global $PLUGIN_HOOKS;
 
-    // CSRF compliance — required for all GLPI 10+ / 11.x plugins
     $PLUGIN_HOOKS['csrf_compliant']['virtualcapacity'] = true;
 
-    // Load the plugin stylesheet on every page
+    // Served from public/ (GLPI 11 drops the "public" segment from URLs).
     $PLUGIN_HOOKS[Hooks::ADD_CSS]['virtualcapacity'] = 'virtualcapacity.css';
+    // Print button handler: a static file instead of an inline onclick,
+    // so the plugin works under GLPI's Content Security Policy.
+    $PLUGIN_HOOKS[Hooks::ADD_JAVASCRIPT]['virtualcapacity'] = 'virtualcapacity.js';
 
-    // Post-init callback (defined in hook.php)
-    $PLUGIN_HOOKS['post_init']['virtualcapacity'] = 'plugin_virtualcapacity_postinit';
-
-    // Require an active user session before registering the tab
     if (!Session::getLoginUserID()) {
         return;
     }
 
-    if (Plugin::isPluginActive('virtualcapacity')) {
-        // Register the Profile class to inject a tab into the Computer form
-        Plugin::registerClass(
-            Profile::class,
-            ['addtabon' => ['Computer']]
-        );
-    }
+    Plugin::registerClass(CapacityTab::class, ['addtabon' => ['Computer']]);
 }
 
-// -----------------------------------------------------------------------
-// 3. Plugin Version Definition
-// -----------------------------------------------------------------------
-
 /**
- * Returns plugin metadata for GLPI's plugin manager.
+ * Plugin metadata and requirements, read by GLPI's plugin manager.
  *
- * @return array{name:string, version:string, author:string, license:string,
- *               homepage:string, minGlpiVersion:string, maxGlpiVersion:string}
+ * GLPI checks the "requirements" block itself before installation, so
+ * no plugin_virtualcapacity_check_prerequisites() function is needed.
+ *
+ * @return array<string, mixed>
  */
 function plugin_version_virtualcapacity(): array
 {
     return [
-        'name'           => __('Virtual Capacity', 'virtualcapacity'),
-        'version'        => PLUGIN_VIRTUALCAPACITY_VERSION,
-        'author'         => '<a href="https://github.com/tahir242">Tahir Ali Channa</a>',
-        'license'        => 'GPL v3+',
-        'homepage'       => 'https://github.com/tahir242/virtualcapacity',
-        'minGlpiVersion' => PLUGIN_VIRTUALCAPACITY_MIN_GLPI,
-        'maxGlpiVersion' => PLUGIN_VIRTUALCAPACITY_MAX_GLPI,
+        'name'          => __('Virtual Capacity', 'virtualcapacity'),
+        'version'       => PLUGIN_VIRTUALCAPACITY_VERSION,
+        'author'        => '<a href="https://github.com/tahir242">Tahir Ali Channa</a>',
+        'license'       => 'GPLv3+',
+        'homepage'      => 'https://github.com/tahir242/virtualcapacity',
+        'csp_compliant' => true,
+        'requirements'  => [
+            'glpi' => [
+                'min' => PLUGIN_VIRTUALCAPACITY_MIN_GLPI,
+                'max' => PLUGIN_VIRTUALCAPACITY_MAX_GLPI,
+            ],
+            'php' => [
+                'min' => PLUGIN_VIRTUALCAPACITY_MIN_PHP,
+            ],
+        ],
     ];
 }
 
-// -----------------------------------------------------------------------
-// 4. Prerequisites Check
-// -----------------------------------------------------------------------
-
 /**
- * Checks that the system meets the plugin's minimum requirements.
+ * Configuration check, called by GLPI after installation.
  *
- * Evaluated by GLPI before allowing installation.
+ * The plugin has no configuration, so it is always ready.
  *
- * @return bool True when all requirements are satisfied
- */
-function plugin_virtualcapacity_check_prerequisites(): bool
-{
-    // PHP version
-    if (PHP_MAJOR_VERSION < 8 || (PHP_MAJOR_VERSION === 8 && PHP_MINOR_VERSION < 2)) {
-        echo __('This plugin requires PHP 8.2 or higher.', 'virtualcapacity');
-        return false;
-    }
-
-    // GLPI version
-    if (!defined('GLPI_VERSION')) {
-        return false;
-    }
-
-    return version_compare(GLPI_VERSION, PLUGIN_VIRTUALCAPACITY_MIN_GLPI, 'ge')
-        && version_compare(GLPI_VERSION, PLUGIN_VIRTUALCAPACITY_MAX_GLPI, 'lt');
-}
-
-// -----------------------------------------------------------------------
-// 5. Configuration Check
-// -----------------------------------------------------------------------
-
-/**
- * Checks the plugin's configuration status after installation.
- *
- * This plugin has no configuration requirements beyond activation.
- *
- * @param bool $verbose If true, output diagnostic messages
- * @return bool Always true — no configuration needed
+ * @param bool $verbose Whether to print diagnostics (unused)
  */
 function plugin_virtualcapacity_check_config(bool $verbose = false): bool
 {

@@ -1,16 +1,27 @@
-/*
+/*!
  * -------------------------------------------------------------------------
- * Virtual Capacity Plugin — virtualcapacity.css
+ * Virtual Capacity plugin for GLPI
  * -------------------------------------------------------------------------
- * Styles for the "Resource Capacity" tab on Computer records.
- * Complements Bootstrap 5 (already loaded by GLPI 11).
  *
- * IMPORTANT: No inline style="" attributes are permitted in PHP files
- * except for dynamic properties that cannot be expressed as static rules
- * (e.g. progress-bar width percentages set at runtime).
+ * LICENSE
  *
+ * This file is part of Virtual Capacity.
+ *
+ * Virtual Capacity is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * Virtual Capacity is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with Virtual Capacity. If not, see <https://www.gnu.org/licenses/>.
+ * -------------------------------------------------------------------------
  * @copyright Copyright (C) 2022-2026 by Virtual Capacity plugin team.
- * @license   GPL v3+ https://www.gnu.org/licenses/gpl-3.0.html
+ * @license   GPLv3+ https://www.gnu.org/licenses/gpl-3.0.html
  * @link      https://github.com/tahir242/virtualcapacity
  * -------------------------------------------------------------------------
  */

@@ -1,21 +1,38 @@
 #!/usr/bin/env bash
-# =============================================================
-# tools/extract_template.sh
-# Extracts all translatable strings from the plugin PHP source
-# files and writes a master POT template to locales/virtualcapacity.pot
+
 #
-# Requirements: xgettext (part of GNU gettext package)
-#   Ubuntu/Debian:  sudo apt-get install gettext
-#   macOS:          brew install gettext
+# -------------------------------------------------------------------------
+# Virtual Capacity plugin for GLPI
+# -------------------------------------------------------------------------
 #
-# Usage:
-#   bash tools/extract_template.sh
-# =============================================================
+# LICENSE
+#
+# This file is part of Virtual Capacity.
+#
+# Virtual Capacity is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# Virtual Capacity is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with Virtual Capacity. If not, see <https://www.gnu.org/licenses/>.
+# -------------------------------------------------------------------------
+# @copyright Copyright (C) 2022-2026 by Virtual Capacity plugin team.
+# @license   GPLv3+ https://www.gnu.org/licenses/gpl-3.0.html
+# @link      https://github.com/tahir242/virtualcapacity
+# -------------------------------------------------------------------------
+#
 
 set -euo pipefail
 
 PLUGIN_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 POT_FILE="${PLUGIN_DIR}/locales/virtualcapacity.pot"
+VERSION="$(sed -n "s/.*PLUGIN_VIRTUALCAPACITY_VERSION', '\([^']*\)'.*/\1/p" "${PLUGIN_DIR}/setup.php")"
 
 echo "→ Extracting translatable strings from: ${PLUGIN_DIR}"
 
@@ -41,7 +58,7 @@ xgettext \
     --force-po \
     --output="${POT_FILE}" \
     --package-name="virtualcapacity" \
-    --package-version="1.0.0" \
+    --package-version="${VERSION}" \
     --msgid-bugs-address="https://github.com/tahir242/virtualcapacity/issues" \
     "${PHP_FILES[@]}"
 

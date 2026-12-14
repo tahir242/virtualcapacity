@@ -9,9 +9,9 @@
  *
  * This file is part of Virtual Capacity.
  *
- * Virtual Capacity is free software; you can redistribute it and/or modify
+ * Virtual Capacity is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation; either version 2 of the License, or
+ * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
  * Virtual Capacity is distributed in the hope that it will be useful,
@@ -20,23 +20,13 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with Virtual Capacity. If not, see <http://www.gnu.org/licenses/>.
+ * along with Virtual Capacity. If not, see <https://www.gnu.org/licenses/>.
  * -------------------------------------------------------------------------
- *
  * @copyright Copyright (C) 2022-2026 by Virtual Capacity plugin team.
- * @license   GPL v3+ https://www.gnu.org/licenses/gpl-3.0.html
- *
+ * @license   GPLv3+ https://www.gnu.org/licenses/gpl-3.0.html
  * @link      https://github.com/tahir242/virtualcapacity
  * -------------------------------------------------------------------------
  */
-
-// ----------------------------------------------------------------------
-// Author:  Tahir Ali Channa
-// Purpose: Presentation controller — collects data from the Capacity data
-//          layer, pre-computes every derived value, and delegates all HTML
-//          output to Twig templates under templates/.
-//          No echo / heredoc statements live here anymore.
-// ----------------------------------------------------------------------
 
 declare(strict_types=1);
 
@@ -47,19 +37,12 @@ use Glpi\Application\View\TemplateRenderer;
 use Html;
 
 /**
- * Class CapacityRenderer
+ * Presentation layer for the capacity view.
  *
- * Thin controller that:
- *   1. Fetches raw data from Capacity (data layer)
- *   2. Pre-computes every derived display value (strings, percentages, bar classes)
- *   3. Passes the complete variable bag to the Twig template
- *
- * HTML lives exclusively in templates/capacity_tab.html.twig and its partials.
- *
- * Depends on:
- *   - GlpiPlugin\Virtualcapacity\Capacity  (data methods)
- *   - Glpi\Application\View\TemplateRenderer (GLPI 11 Twig renderer)
- *   - templates/capacity_tab.html.twig      (root template)
+ *   1. render() collects raw figures from Capacity (database) and GLPI.
+ *   2. buildViewData() turns them into every display value. It is a pure
+ *      function: no database, no globals, so it is unit-tested directly.
+ *   3. The result is passed to templates/capacity_tab.html.twig.
  */
 class CapacityRenderer
 {
@@ -71,7 +54,7 @@ class CapacityRenderer
      * Renders the full "Resource Capacity" tab via Twig.
      *
      * Called from:
-     *   - Profile::displayTabContentForItem()  (tab inside Computer form)
+     *   - CapacityTab::displayTabContentForItem() (tab inside Computer form)
      *   - front/report.php                     (standalone printable report)
      *
      * @param int  $computerId GLPI Computer primary key
@@ -81,20 +64,9 @@ class CapacityRenderer
     {
         global $CFG_GLPI;
 
-        // ── 1. Raw data ───────────────────────────────────────────────
-        $physRamMb = Capacity::getPhysicalRam($computerId);
-        $physCores = Capacity::getPhysicalCores($computerId);
-        $physStorageMb = Capacity::getPhysicalStorageMb($computerId);
         $allocations = Capacity::getVmAllocations($computerId);
-        $allocRamMb = $allocations['total_ram_mb'];
-        $allocVcpu = $allocations['total_vcpu'];
-        $physDrives = Capacity::getPhysicalDrives($computerId);
-        $logicalVols = Capacity::getLogicalVolumes($computerId);
-        $vms = Capacity::getLinkedVMs($computerId);
 
-        // ── 1b. Computer name & toolbar URLs ──────────────────────────
         // Do NOT pre-escape here: Twig auto-escapes every {{ }} expression.
-        // Pre-escaping would produce double-encoded output (e.g. R&amp;D-host01).
         $computer = new Computer();
         $computerName = '';
         $backUrl = '';
@@ -102,10 +74,65 @@ class CapacityRenderer
             $computerName = $computer->getName();
             $backUrl = Computer::getFormURLWithID($computerId);
         }
-        // GLPI 11 serves every plugin's public files under /plugins/<key>/;
-        // Plugin::getWebDir() is deprecated there.
-        $reportUrl = ($CFG_GLPI['root_doc'] ?? '') . '/plugins/virtualcapacity/front/report.php?computers_id=' . $computerId;
-        $generatedAt = $printMode ? Html::convDateTime(date('Y-m-d H:i:s')) : '';
+
+        $data = self::buildViewData(
+            [
+                'phys_ram_mb' => Capacity::getPhysicalRam($computerId),
+                'phys_cores' => Capacity::getPhysicalCores($computerId),
+                'phys_storage_mb' => Capacity::getPhysicalStorageMb($computerId),
+                'alloc_ram_mb' => $allocations['total_ram_mb'],
+                'alloc_vcpu' => $allocations['total_vcpu'],
+                'drives' => Capacity::getPhysicalDrives($computerId),
+                'volumes' => Capacity::getLogicalVolumes($computerId),
+                'vms' => Capacity::getLinkedVMs($computerId),
+            ],
+            $printMode,
+        );
+
+        TemplateRenderer::getInstance()->display(
+            '@virtualcapacity/capacity_tab.html.twig',
+            $data + [
+                'computer_id' => $computerId,
+                'computer_name' => $computerName,
+                'back_url' => $backUrl,
+                // GLPI 11 serves plugin files under /plugins/<key>/;
+                // Plugin::getWebDir() is deprecated there.
+                'report_url' => ($CFG_GLPI['root_doc'] ?? '')
+                    . '/plugins/virtualcapacity/front/report.php?computers_id=' . $computerId,
+                'generated_at' => $printMode ? Html::convDateTime(date('Y-m-d H:i:s')) : '',
+            ],
+        );
+    }
+
+    /**
+     * Computes every value the templates display from raw capacity figures.
+     *
+     * Pure function (no database, no globals) so it can be unit-tested.
+     *
+     * @param array{
+     *     phys_ram_mb: int,
+     *     phys_cores: int,
+     *     phys_storage_mb: int,
+     *     alloc_ram_mb: int,
+     *     alloc_vcpu: int,
+     *     drives: array<int, array{designation: string, type_name: string, capacity_mb: int, serial: string}>,
+     *     volumes: array<int, array{name: string, mountpoint: string, filesystem: string, totalsize_mb: int, freesize_mb: int}>,
+     *     vms: array<int, array{name: string, ram: int, vcpu: int, storage: int}>
+     * } $raw
+     * @param bool $printMode True for the standalone report page
+     *
+     * @return array<string, mixed> Template variables
+     */
+    public static function buildViewData(array $raw, bool $printMode = false): array
+    {
+        $physRamMb = $raw['phys_ram_mb'];
+        $physCores = $raw['phys_cores'];
+        $physStorageMb = $raw['phys_storage_mb'];
+        $allocRamMb = $raw['alloc_ram_mb'];
+        $allocVcpu = $raw['alloc_vcpu'];
+        $physDrives = $raw['drives'];
+        $logicalVols = $raw['volumes'];
+        $vms = $raw['vms'];
 
         // ── 2. Logical volumes — sanitise and aggregate ───────────────
         // Inventory can report free > total (stale or bad agent data):
@@ -209,7 +236,7 @@ class CapacityRenderer
         $storageUnknownNote = $unknownStorageCount > 0
             ? sprintf(
                 __('VMs with unknown storage: %d. Unallocated storage cannot be calculated.', 'virtualcapacity'),
-                $unknownStorageCount
+                $unknownStorageCount,
             )
             : '';
 
@@ -217,17 +244,10 @@ class CapacityRenderer
         $vmCount = count($vms);
         $vmCountLabel = sprintf(_n('%d VM', '%d VMs', $vmCount, 'virtualcapacity'), $vmCount);
 
-        // ── 9. Render via Twig ────────────────────────────────────────
-        TemplateRenderer::getInstance()->display(
-            '@virtualcapacity/capacity_tab.html.twig',
+        return
             [
                 // meta & toolbar
                 'print_mode' => $printMode,
-                'computer_id' => $computerId,
-                'computer_name' => $computerName,
-                'report_url' => $reportUrl,
-                'back_url' => $backUrl,
-                'generated_at' => $generatedAt,
 
                 // RAM card & progress
                 'has_ram_data' => $hasRamData,
@@ -290,8 +310,7 @@ class CapacityRenderer
 
                 // i18n strings
                 'i18n' => self::buildI18n(),
-            ]
-        );
+            ];
     }
 
     // ------------------------------------------------------------------
