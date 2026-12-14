@@ -7,6 +7,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] — 2026-12-14
+
+### Security
+- The report page checks the computer's entity as well as the Computer read right (`Computer::can($id, READ)` instead of `canView()`); users could previously open reports for computers outside their entities.
+- VM-to-computer UUID matching (VM storage) is restricted to the user's entities.
+- The report page only accepts a positive integer `computers_id` (values such as `2abc` were silently read as `2`).
+- Content Security Policy: the print button no longer uses an inline `onclick`; the plugin declares `csp_compliant`.
+
+### Fixed
+- Overcommitted RAM and vCPUs are reported as such (e.g. "200 %", "Over by 6 vCPUs") instead of being capped at 100 % with 0 available.
+- Hosts with no memory or processor inventory show "N/A" instead of "100 % free".
+- Unallocated storage shows "Unknown" when a VM's storage cannot be resolved, instead of counting that VM as using nothing.
+- Memory and core counts fall back to the component model's default size / core count when the per-item value is empty.
+- A drive whose model was deleted no longer counts as 0.
+- A volume reporting more free space than its size no longer produces negative usage.
+- A virtual machine row carrying the computer's own UUID is no longer listed as a VM of itself.
+- The report page returns "Not found" for a computer that does not exist, instead of "Access denied".
+- The logical volumes footer is labelled "Total" instead of "Total Allocated".
+- Text was double-escaped in some names (e.g. `R&amp;D`).
+- Deprecation warnings on every page: `Plugin::getWebDir()` (deprecated in GLPI 11) is no longer used.
+
+### Changed
+- The Resource Capacity tab is shown only on computers that host at least one virtual machine.
+- The CPU card shows physical cores with the vCPU:core ratio.
+- Requirements are declared through GLPI's `requirements` block (GLPI 11.0.x, PHP 8.2+).
+- The tab class is renamed `CapacityTab` (was `Profile`, easily confused with GLPI's rights class).
+- Install no longer creates an unused `files/_plugins/virtualcapacity` folder; uninstall removes the one 1.0.0 created.
+- Release packages are built with GLPI's official tooling: `glpi-virtualcapacity-<version>.tar.bz2` with a top-level `virtualcapacity/` folder, as the Marketplace requires. Tags are now plain versions (`1.1.0`).
+- Licence headers state GPL version 3 or later, matching the project licence (they said version 2).
+
+### Added
+- PHPUnit tests for the capacity calculations and template rendering.
+- GLPI's official plugin CI (install, PHPUnit, uninstall cleanliness on GLPI 11 with MySQL/MariaDB), PHPStan level 6, PHP-CS-Fixer, licence header checks.
+- Release workflow, Dependabot, issue and pull request templates, Code of Conduct, support and security policies.
+
 ## [1.0.0] — 2026-07-28
 
 ### Added
@@ -42,5 +77,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - GLPI 11.0.x
 - PHP 8.2+
 
-[Unreleased]: https://github.com/tahir242/virtualcapacity/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/tahir242/virtualcapacity/compare/1.1.0...HEAD
+[1.1.0]: https://github.com/tahir242/virtualcapacity/compare/v1.0.0...1.1.0
 [1.0.0]: https://github.com/tahir242/virtualcapacity/releases/tag/v1.0.0

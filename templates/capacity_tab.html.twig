@@ -1,17 +1,33 @@
 {#
-  templates/capacity_tab.html.twig
-  Top-level wrapper — includes all four section partials.
-  Called by CapacityRenderer::render() via TemplateRenderer::getInstance()->display()
+ # -------------------------------------------------------------------------
+ # Virtual Capacity plugin for GLPI
+ # -------------------------------------------------------------------------
+ #
+ # LICENSE
+ #
+ # This file is part of Virtual Capacity.
+ #
+ # Virtual Capacity is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version.
+ #
+ # Virtual Capacity is distributed in the hope that it will be useful,
+ # but WITHOUT ANY WARRANTY; without even the implied warranty of
+ # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ # GNU General Public License for more details.
+ #
+ # You should have received a copy of the GNU General Public License
+ # along with Virtual Capacity. If not, see <https://www.gnu.org/licenses/>.
+ # -------------------------------------------------------------------------
+ # @copyright Copyright (C) 2022-2026 by Virtual Capacity plugin team.
+ # @license   GPLv3+ https://www.gnu.org/licenses/gpl-3.0.html
+ # @link      https://github.com/tahir242/virtualcapacity
+ # -------------------------------------------------------------------------
+ #}
 
-  Variables:
-    print_mode      bool   — true when rendered from front/report.php
-    computer_id     int    — GLPI Computer primary key
-    computer_name   string — Escaped computer display name
-    report_url      string — URL to front/report.php?computers_id=X
-    back_url        string — URL back to the Computer form (report page only)
-    generated_at    string — Formatted timestamp (report page only)
-    ... (all data variables passed by CapacityRenderer::render)
-#}
+{# Root wrapper: toolbar + the four section partials. Variables come from CapacityRenderer::render(). #}
+
 <div class="vc-tab container-fluid py-3 px-2{{ print_mode ? ' vc-print' : '' }}">
 
   {# ── Toolbar (screen only — hidden when printing) ─────────────────── #}
@@ -22,13 +38,13 @@
       <span class="fw-semibold text-body">
         <i class="ti ti-chart-dots-3 me-1 text-primary"></i>
         {% if print_mode %}
-          {{ 'Capacity Report — %s'|format(computer_name) }}
+          {{ i18n.capacity_report_title|format(computer_name) }}
         {% else %}
           {{ i18n.tab_title }}
         {% endif %}
       </span>
       {% if print_mode and generated_at %}
-        <br><small class="text-muted">{{ 'Generated: %s'|format(generated_at) }}</small>
+        <br><small class="text-muted">{{ i18n.generated_at_label|format(generated_at) }}</small>
       {% endif %}
     </div>
 
@@ -40,12 +56,12 @@
         </a>
       {% endif %}
       {% if not print_mode and report_url %}
-        <a href="{{ report_url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+        <a href="{{ report_url }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary">
           <i class="fas fa-print me-1"></i>{{ i18n.print_report }}
         </a>
       {% endif %}
       {% if print_mode %}
-        <button type="button" class="btn btn-sm btn-primary" onclick="window.print()">
+        <button type="button" class="btn btn-sm btn-primary" data-vc-action="print">
           <i class="fas fa-print me-1"></i>{{ i18n.print_export_pdf }}
         </button>
       {% endif %}

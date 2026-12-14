@@ -9,9 +9,9 @@
  *
  * This file is part of Virtual Capacity.
  *
- * Virtual Capacity is free software; you can redistribute it and/or modify
+ * Virtual Capacity is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation; either version 2 of the License, or
+ * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
  * Virtual Capacity is distributed in the hope that it will be useful,
@@ -20,12 +20,10 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with Virtual Capacity. If not, see <http://www.gnu.org/licenses/>.
+ * along with Virtual Capacity. If not, see <https://www.gnu.org/licenses/>.
  * -------------------------------------------------------------------------
- *
  * @copyright Copyright (C) 2022-2026 by Virtual Capacity plugin team.
- * @license   GPL v3+ https://www.gnu.org/licenses/gpl-3.0.html
- *
+ * @license   GPLv3+ https://www.gnu.org/licenses/gpl-3.0.html
  * @link      https://github.com/tahir242/virtualcapacity
  * -------------------------------------------------------------------------
  */
@@ -34,7 +32,7 @@
 // Author:  Tahir Ali Channa
 // Purpose: Data layer — retrieves raw hardware metrics for a Computer
 //          from GLPI's core tables. All HTML rendering is delegated to
-//          CapacityRenderer and tab registration is handled by Profile.
+//          CapacityRenderer and tab registration is handled by CapacityTab.
 // ----------------------------------------------------------------------
 
 declare(strict_types=1);
@@ -63,8 +61,8 @@ class Capacity
     /**
      * Returns total physical RAM (MB) installed on the host computer.
      *
-     * Table:  glpi_items_devicememories
-     * Column: `size` stored in MB
+     * Tables: glpi_items_devicememories LEFT JOIN glpi_devicememories
+     * Column: `size` (MB), falling back to the model's `size_default`
      *
      * @param int $computerId Computer primary key
      *
@@ -74,13 +72,29 @@ class Capacity
     {
         global $DB;
 
+        // Per-item size wins; when it is empty (manually added component),
+        // fall back to the memory model's size_default.
         $iterator = $DB->request([
-            'SELECT' => [new QueryExpression('SUM(`size`) AS `total_size`')],
+            'SELECT' => [
+                new QueryExpression(
+                    'SUM(IF(COALESCE(`glpi_items_devicememories`.`size`, 0) > 0,'
+                    . ' `glpi_items_devicememories`.`size`,'
+                    . ' COALESCE(`glpi_devicememories`.`size_default`, 0))) AS `total_size`',
+                ),
+            ],
             'FROM' => 'glpi_items_devicememories',
+            'LEFT JOIN' => [
+                'glpi_devicememories' => [
+                    'ON' => [
+                        'glpi_items_devicememories' => 'devicememories_id',
+                        'glpi_devicememories' => 'id',
+                    ],
+                ],
+            ],
             'WHERE' => [
-                'items_id' => $computerId,
-                'itemtype' => 'Computer',
-                'is_deleted' => 0,
+                'glpi_items_devicememories.items_id' => $computerId,
+                'glpi_items_devicememories.itemtype' => 'Computer',
+                'glpi_items_devicememories.is_deleted' => 0,
             ],
         ]);
 
@@ -96,8 +110,9 @@ class Capacity
     /**
      * Returns total physical CPU cores on the host computer.
      *
-     * Table:  glpi_items_deviceprocessors
-     * Column: `nbcores` — per-socket core count; SUM across all sockets
+     * Tables: glpi_items_deviceprocessors LEFT JOIN glpi_deviceprocessors
+     * Column: `nbcores` per socket (falling back to the model's
+     *         `nbcores_default`); SUM across all sockets
      *
      * @param int $computerId Computer primary key
      *
@@ -107,13 +122,29 @@ class Capacity
     {
         global $DB;
 
+        // Per-item core count wins; when it is empty (manually added CPU),
+        // fall back to the processor model's nbcores_default.
         $iterator = $DB->request([
-            'SELECT' => [new QueryExpression('SUM(`nbcores`) AS `total_cores`')],
+            'SELECT' => [
+                new QueryExpression(
+                    'SUM(IF(COALESCE(`glpi_items_deviceprocessors`.`nbcores`, 0) > 0,'
+                    . ' `glpi_items_deviceprocessors`.`nbcores`,'
+                    . ' COALESCE(`glpi_deviceprocessors`.`nbcores_default`, 0))) AS `total_cores`',
+                ),
+            ],
             'FROM' => 'glpi_items_deviceprocessors',
+            'LEFT JOIN' => [
+                'glpi_deviceprocessors' => [
+                    'ON' => [
+                        'glpi_items_deviceprocessors' => 'deviceprocessors_id',
+                        'glpi_deviceprocessors' => 'id',
+                    ],
+                ],
+            ],
             'WHERE' => [
-                'items_id' => $computerId,
-                'itemtype' => 'Computer',
-                'is_deleted' => 0,
+                'glpi_items_deviceprocessors.items_id' => $computerId,
+                'glpi_items_deviceprocessors.itemtype' => 'Computer',
+                'glpi_items_deviceprocessors.is_deleted' => 0,
             ],
         ]);
 
@@ -146,8 +177,8 @@ class Capacity
         $iterator = $DB->request([
             'SELECT' => [
                 new QueryExpression(
-                    'SUM(GREATEST(`glpi_items_deviceharddrives`.`capacity`,'
-                    . '`glpi_deviceharddrives`.`capacity_default`)) AS `total_capacity`'
+                    'SUM(GREATEST(COALESCE(`glpi_items_deviceharddrives`.`capacity`, 0),'
+                    . ' COALESCE(`glpi_deviceharddrives`.`capacity_default`, 0))) AS `total_capacity`',
                 ),
             ],
             'FROM' => 'glpi_items_deviceharddrives',
@@ -197,8 +228,8 @@ class Capacity
                 'glpi_items_deviceharddrives.id',
                 'glpi_items_deviceharddrives.serial',
                 new QueryExpression(
-                    'GREATEST(`glpi_items_deviceharddrives`.`capacity`,'
-                    . '`glpi_deviceharddrives`.`capacity_default`) AS `capacity_mb`'
+                    'GREATEST(COALESCE(`glpi_items_deviceharddrives`.`capacity`, 0),'
+                    . ' COALESCE(`glpi_deviceharddrives`.`capacity_default`, 0)) AS `capacity_mb`',
                 ),
                 'glpi_deviceharddrives.designation',
                 'glpi_deviceharddrivetypes.name AS type_name',
@@ -313,27 +344,79 @@ class Capacity
 
         $result = ['total_ram_mb' => 0, 'total_vcpu' => 0];
 
-        $ramIter = $DB->request([
-            'SELECT' => [new QueryExpression('SUM(`ram`) AS `total_ram`')],
-            'FROM' => 'glpi_itemvirtualmachines',
-            'WHERE' => ['itemtype' => 'Computer', 'items_id' => $computerId, 'is_deleted' => 0],
+        // Both aggregates share the same table and WHERE clause — fetch in one query.
+        $iter = $DB->request([
+            'SELECT' => [
+                new QueryExpression('SUM(`ram`)  AS `total_ram`'),
+                new QueryExpression('SUM(`vcpu`) AS `total_vcpu`'),
+            ],
+            'FROM'  => 'glpi_itemvirtualmachines',
+            'WHERE' => self::vmCriteria($computerId),
         ]);
-        if ($ramIter->count() > 0) {
-            $row = $ramIter->current();
-            $result['total_ram_mb'] = (int) ($row['total_ram'] ?? 0);
-        }
 
-        $vcpuIter = $DB->request([
-            'SELECT' => [new QueryExpression('SUM(`vcpu`) AS `total_vcpu`')],
-            'FROM' => 'glpi_itemvirtualmachines',
-            'WHERE' => ['itemtype' => 'Computer', 'items_id' => $computerId, 'is_deleted' => 0],
-        ]);
-        if ($vcpuIter->count() > 0) {
-            $row = $vcpuIter->current();
-            $result['total_vcpu'] = (int) ($row['total_vcpu'] ?? 0);
+        if ($iter->count() > 0) {
+            $row = $iter->current();
+            $result['total_ram_mb'] = (int) ($row['total_ram']  ?? 0);
+            $result['total_vcpu']   = (int) ($row['total_vcpu'] ?? 0);
         }
 
         return $result;
+    }
+
+    /**
+     * Counts the VMs hosted on this computer (the computer itself excluded).
+     *
+     * Used to decide whether the "Resource Capacity" tab applies at all:
+     * a desktop or a guest VM has nothing to show.
+     *
+     * @param int $computerId Computer primary key
+     *
+     * @return int Number of hosted VMs
+     */
+    public static function countLinkedVMs(int $computerId): int
+    {
+        return countElementsInTable('glpi_itemvirtualmachines', self::vmCriteria($computerId));
+    }
+
+    /**
+     * WHERE criteria selecting the VMs hosted on a computer.
+     *
+     * An inventory agent running inside a guest can report the guest itself
+     * as a virtual machine of that computer. Such a row has the computer's
+     * own UUID and is not a hosted VM, so it is excluded.
+     *
+     * @param int $computerId Computer primary key
+     *
+     * @return array<int|string, mixed>
+     */
+    private static function vmCriteria(int $computerId): array
+    {
+        global $DB;
+
+        $criteria = [
+            'itemtype' => 'Computer',
+            'items_id' => $computerId,
+            'is_deleted' => 0,
+        ];
+
+        $hostIter = $DB->request([
+            'SELECT' => ['uuid'],
+            'FROM' => 'glpi_computers',
+            'WHERE' => ['id' => $computerId],
+            'LIMIT' => 1,
+        ]);
+        $hostUuid = $hostIter->count() > 0 ? (string) ($hostIter->current()['uuid'] ?? '') : '';
+
+        if ($hostUuid !== '') {
+            $criteria[] = [
+                'OR' => [
+                    ['uuid' => null],
+                    ['NOT' => ['uuid' => $hostUuid]],
+                ],
+            ];
+        }
+
+        return $criteria;
     }
 
     /**
@@ -341,7 +424,7 @@ class Capacity
      *
      * @param int $computerId Computer primary key
      *
-     * @return array<int, array{name: string, ram: int, vcpu: int}>
+     * @return array<int, array{name: string, ram: int, vcpu: int, storage: int}>
      */
     public static function getLinkedVMs(int $computerId): array
     {
@@ -352,7 +435,7 @@ class Capacity
         $iterator = $DB->request([
             'SELECT' => ['uuid', 'name', 'ram', 'vcpu'],
             'FROM' => 'glpi_itemvirtualmachines',
-            'WHERE' => ['itemtype' => 'Computer', 'items_id' => $computerId, 'is_deleted' => 0],
+            'WHERE' => self::vmCriteria($computerId),
             'ORDER' => 'name ASC',
         ]);
 
@@ -361,12 +444,20 @@ class Capacity
             $storageMb = 0;
 
             if (!empty($uuid)) {
-                // Find matching computer in GLPI
+                // Resolve the VM's inventory UUID to a Computer row.
+                // Restrict to entities the current session can access so that
+                // a VM migrated between entities cannot expose storage data from
+                // a Computer in an entity the viewer has no right to see.
+                // See security review finding LOW/Capacity.php:365.
                 $compIter = $DB->request([
                     'SELECT' => ['id'],
-                    'FROM' => 'glpi_computers',
-                    'WHERE' => ['uuid' => $uuid, 'is_deleted' => 0],
-                    'LIMIT' => 1,
+                    'FROM'   => 'glpi_computers',
+                    'WHERE'  => [
+                        'uuid'        => $uuid,
+                        'is_deleted'  => 0,
+                        'is_template' => 0,
+                    ] + getEntitiesRestrictCriteria('glpi_computers'),
+                    'LIMIT'  => 1,
                 ]);
 
                 if ($compIter->count() > 0) {

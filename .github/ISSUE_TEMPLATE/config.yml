@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: "Report a security vulnerability"
+    url: "https://github.com/tahir242/virtualcapacity/security/policy"
+    about: "Please report vulnerabilities privately, not in a public issue."
+  - name: "GLPI itself (not this plugin)"
+    url: "https://github.com/glpi-project/glpi/issues"
+    about: "Problems with GLPI core or the GLPI Agent inventory belong to the GLPI project."

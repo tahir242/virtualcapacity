@@ -1,4 +1,32 @@
 {#
+ # -------------------------------------------------------------------------
+ # Virtual Capacity plugin for GLPI
+ # -------------------------------------------------------------------------
+ #
+ # LICENSE
+ #
+ # This file is part of Virtual Capacity.
+ #
+ # Virtual Capacity is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version.
+ #
+ # Virtual Capacity is distributed in the hope that it will be useful,
+ # but WITHOUT ANY WARRANTY; without even the implied warranty of
+ # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ # GNU General Public License for more details.
+ #
+ # You should have received a copy of the GNU General Public License
+ # along with Virtual Capacity. If not, see <https://www.gnu.org/licenses/>.
+ # -------------------------------------------------------------------------
+ # @copyright Copyright (C) 2022-2026 by Virtual Capacity plugin team.
+ # @license   GPLv3+ https://www.gnu.org/licenses/gpl-3.0.html
+ # @link      https://github.com/tahir242/virtualcapacity
+ # -------------------------------------------------------------------------
+ #}
+
+{#
   templates/partials/vm_breakdown.html.twig
   ROW 4 — Virtual machine breakdown table
 #}
@@ -45,10 +73,14 @@
                     {% endif %}
                   </td>
                   <td class="vc-col-bar">
-                    <div class="progress vc-progress-sm" role="progressbar"
-                         aria-valuenow="{{ vm.ram_pct }}" aria-valuemin="0" aria-valuemax="100">
-                      <div class="progress-bar {{ vm.bar_class }}" style="width:{{ vm.ram_pct }}%;">{{ vm.ram_pct }}%</div>
+                    {% if has_ram_data %}
+                    <div class="progress vc-progress-sm" role="progressbar" aria-label="{{ i18n.ram_share }} — {{ vm.name }}"
+                         aria-valuenow="{{ vm.ram_bar_pct }}" aria-valuemin="0" aria-valuemax="100">
+                      <div class="progress-bar {{ vm.bar_class }}" style="width:{{ vm.ram_bar_pct }}%;">{{ vm.ram_pct }}%</div>
                     </div>
+                    {% else %}
+                      <span class="text-muted">{{ i18n.not_available }}</span>
+                    {% endif %}
                   </td>
                 </tr>
                 {% endfor %}
@@ -63,14 +95,35 @@
                 </tr>
                 <tr class="text-success">
                   <td>{{ i18n.available_unalloc }}</td>
-                  <td class="text-end">{{ avail_ram_gb }} GB</td>
-                  <td class="text-end">{{ avail_cores }}</td>
+                  <td class="text-end">
+                    {% if ram_overcommit %}
+                      <span class="text-danger">{{ i18n.over_by }} {{ over_ram_gb }} GB</span>
+                    {% elseif has_ram_data %}
+                      {{ avail_ram_gb }} GB
+                    {% else %}
+                      <span class="text-muted">{{ i18n.not_available }}</span>
+                    {% endif %}
+                  </td>
+                  <td class="text-end">
+                    {% if cpu_overcommit %}
+                      <span class="text-danger">{{ i18n.over_by }} {{ over_vcpu }}</span>
+                    {% elseif has_cpu_data %}
+                      {{ avail_cores }}
+                    {% else %}
+                      <span class="text-muted">{{ i18n.not_available }}</span>
+                    {% endif %}
+                  </td>
                   <td class="text-end">{{ avail_storage_disp }}</td>
                   <td></td>
                 </tr>
               </tfoot>
             </table>
           </div>
+          {% if storage_unknown_note %}
+            <div class="small text-muted px-3 py-2 border-top">
+              <i class="fas fa-info-circle me-1"></i> {{ storage_unknown_note }}
+            </div>
+          {% endif %}
         {% endif %}
 
       </div>

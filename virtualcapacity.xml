@@ -6,32 +6,40 @@
     <logo>https://raw.githubusercontent.com/tahir242/virtualcapacity/main/misc/logo.png</logo>
     <description>
         <short>
-            <en>Displays physical host resource capacity versus virtual machine allocations — RAM, CPU, storage, and live disk utilisation.</en>
-            <fr>Affiche la capacité des ressources d'un hôte physique par rapport aux allocations des machines virtuelles : RAM, CPU, stockage et utilisation des disques.</fr>
+            <en>Compare a hypervisor's physical RAM, CPU cores and storage with what its virtual machines are allocated, including overcommit.</en>
+            <fr>Comparez la RAM, les cœurs CPU et le stockage physiques d'un hyperviseur avec ce qui est alloué à ses machines virtuelles, surallocation comprise.</fr>
         </short>
         <long>
-            <en>Virtual Capacity adds a "Resource Capacity" tab to every Computer record in GLPI.
+            <en><![CDATA[
+Virtual Capacity adds a **Resource Capacity** tab to every computer in GLPI that hosts virtual machines.
 
-It reads data exclusively from GLPI core tables (populated by GLPI Agent inventory) and presents a rich Bootstrap 5 dashboard showing:
+It reads only the inventory GLPI already has (typically collected by GLPI Agent) and shows, for the host:
 
-• Physical RAM vs. RAM allocated across all linked VMs — with a colour-coded utilisation bar.
-• Physical CPU cores vs. total vCPUs allocated across all VMs.
-• Physical storage capacity from hard drives (supports GREATEST logic to merge per-item and model-default capacities).
-• Logical volume / partition usage from GLPI disk inventory — with per-volume progress bars.
-• A detailed VM breakdown table showing each VM's RAM allocation and share of host resources.
-• A standalone printable report page at /plugins/virtualcapacity/front/report.php.
+- **RAM**: physical memory, memory allocated to VMs, what is left — or by how much it is overcommitted.
+- **CPU**: physical cores, vCPUs allocated and the vCPU:core ratio.
+- **Storage**: physical drives, logical volumes with usage bars, and storage allocated to VMs.
+- **VM breakdown**: RAM, vCPUs, storage and RAM share of each VM.
+- **Printable report** of the same view, for capacity reviews.
 
-No custom database tables are required. The plugin is purely read-only with respect to GLPI data.</en>
-            <fr>Virtual Capacity ajoute un onglet « Capacité des ressources » à chaque enregistrement Ordinateur dans GLPI.
+Usage colours: green below 60 %, amber from 60 %, red from 80 % and when overcommitted.
 
-Il lit les données exclusivement depuis les tables GLPI core (peuplées par l'inventaire de l'agent GLPI) et présente un tableau de bord Bootstrap 5 complet montrant :
+The plugin creates no tables and changes no data. Access follows GLPI's own Computer rights and entities.
+            ]]></en>
+            <fr><![CDATA[
+Virtual Capacity ajoute un onglet **Capacité des ressources** à chaque ordinateur de GLPI qui héberge des machines virtuelles.
 
-• RAM physique vs RAM allouée aux machines virtuelles — avec une barre de progression colorée.
-• Cœurs CPU physiques vs vCPU totaux alloués.
-• Capacité de stockage physique des disques durs.
-• Utilisation des volumes logiques avec des barres de progression par volume.
-• Un tableau de répartition des VM détaillant l'allocation RAM de chaque VM.
-• Une page de rapport imprimable autonome.</fr>
+Il lit uniquement l'inventaire déjà présent dans GLPI (généralement collecté par GLPI Agent) et affiche, pour l'hôte :
+
+- **RAM** : mémoire physique, mémoire allouée aux VM, mémoire restante — ou ampleur de la surallocation.
+- **CPU** : cœurs physiques, vCPU alloués et ratio vCPU:cœur.
+- **Stockage** : disques physiques, volumes logiques avec barres d'utilisation, et stockage alloué aux VM.
+- **Détail des VM** : RAM, vCPU, stockage et part de RAM de chaque VM.
+- **Rapport imprimable** de la même vue, pour les revues de capacité.
+
+Couleurs : vert sous 60 %, orange à partir de 60 %, rouge à partir de 80 % et en cas de surallocation.
+
+Le plugin ne crée aucune table et ne modifie aucune donnée. L'accès suit les droits et entités GLPI sur les ordinateurs.
+            ]]></fr>
         </long>
     </description>
     <homepage>https://github.com/tahir242/virtualcapacity</homepage>
@@ -43,8 +51,9 @@ Il lit les données exclusivement depuis les tables GLPI core (peuplées par l'i
     </authors>
     <versions>
         <version>
-            <num>1.0.0</num>
+            <num>1.1.0</num>
             <compatibility>~11.0.0</compatibility>
+            <download_url>https://github.com/tahir242/virtualcapacity/releases/download/1.1.0/glpi-virtualcapacity-1.1.0.tar.bz2</download_url>
         </version>
     </versions>
     <langs>
@@ -54,20 +63,21 @@ Il lit les données exclusivement depuis les tables GLPI core (peuplées par l'i
     <license>GPL v3+</license>
     <tags>
         <en>
-            <tag>capacity</tag>
+            <tag>capacity planning</tag>
+            <tag>virtualization</tag>
             <tag>virtual machines</tag>
             <tag>hypervisor</tag>
+            <tag>inventory</tag>
             <tag>storage</tag>
-            <tag>monitoring</tag>
-            <tag>vmware</tag>
-            <tag>kvm</tag>
+            <tag>overcommit</tag>
         </en>
         <fr>
-            <tag>capacité</tag>
+            <tag>planification de capacité</tag>
+            <tag>virtualisation</tag>
             <tag>machines virtuelles</tag>
             <tag>hyperviseur</tag>
+            <tag>inventaire</tag>
             <tag>stockage</tag>
-            <tag>supervision</tag>
         </fr>
     </tags>
     <screenshots>

@@ -1,16 +1,19 @@
 {
-    "name": "glpi-project/virtualcapacity",
-    "description": "GLPI plugin to display physical host resource capacity vs. virtual machine allocations.",
+    "name": "tahir242/virtualcapacity",
+    "description": "GLPI plugin that shows a hypervisor's physical capacity (RAM, CPU cores, storage) against the resources allocated to its virtual machines.",
     "type": "glpi-plugin",
-    "license": "GPL v3+",
-    "version": "1.0.0",
+    "license": "GPL-3.0-or-later",
     "keywords": [
         "glpi",
-        "plugin",
-        "virtual-capacity",
-        "php",
-        "itsm"
+        "glpi-plugin",
+        "capacity-planning",
+        "virtualization",
+        "hypervisor",
+        "virtual-machines",
+        "itam",
+        "inventory"
     ],
+    "homepage": "https://github.com/tahir242/virtualcapacity",
     "authors": [
         {
             "name": "Tahir Ali Channa",
@@ -19,27 +22,35 @@
             "role": "Developer"
         }
     ],
-    "homepage": "https://github.com/tahir242/glpi-virtualcapacity",
     "support": {
-        "issues": "https://github.com/tahir242/glpi-virtualcapacity/issues",
-        "source": "https://github.com/tahir242/glpi-virtualcapacity"
+        "issues": "https://github.com/tahir242/virtualcapacity/issues",
+        "source": "https://github.com/tahir242/virtualcapacity",
+        "security": "https://github.com/tahir242/virtualcapacity/security/policy"
     },
     "require": {
         "php": ">=8.2"
     },
     "require-dev": {
         "friendsofphp/php-cs-fixer": "^3.94",
+        "glpi-project/phpstan-glpi": "^1.1",
         "glpi-project/tools": "^0.8",
         "php-parallel-lint/php-parallel-lint": "^1.4",
-        "glpi-project/phpstan-glpi": "^1.1",
-        "phpunit/phpunit": "^11.5"
+        "phpunit/phpunit": "^11.5",
+        "twig/twig": "^3.0"
     },
     "autoload": {
         "psr-4": {
             "GlpiPlugin\\Virtualcapacity\\": "src/"
         }
     },
+    "autoload-dev": {
+        "psr-4": {
+            "GlpiPlugin\\Virtualcapacity\\Tests\\": "tests/",
+            "Glpi\\Tools\\": "../../tools/src/"
+        }
+    },
     "config": {
+        "autoloader-suffix": "PluginVirtualcapacity",
         "optimize-autoloader": true,
         "platform": {
             "php": "8.2.99"
@@ -48,18 +59,21 @@
     },
     "scripts": {
         "lint": "parallel-lint --exclude vendor --exclude node_modules .",
-        "cs": "php-cs-fixer fix --dry-run --diff --ansi",
-        "cs-fix": "php-cs-fixer fix --ansi",
-        "phpstan": "phpstan analyze --ansi --memory-limit=1G",
+        "cs": "php-cs-fixer check --config=.php-cs-fixer.php",
+        "cs-fix": "php-cs-fixer fix --config=.php-cs-fixer.php",
+        "phpstan": "phpstan analyze --memory-limit=1G",
+        "test": "phpunit",
+        "headers": "licence-headers-check --header-file=tools/HEADER",
+        "headers-fix": "licence-headers-check --header-file=tools/HEADER --fix",
         "qa": [
             "@lint",
+            "@cs",
+            "@headers",
             "@phpstan",
-            "@cs"
+            "@test"
         ]
     },
-    "autoload-dev": {
-        "psr-4": {
-            "Glpi\\Tools\\": "../../tools/src/"
-        }
+    "scripts-descriptions": {
+        "qa": "Run every check CI runs: lint, code style, licence headers, PHPStan and PHPUnit."
     }
 }

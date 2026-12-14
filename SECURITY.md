@@ -1,39 +1,45 @@
-# Security Policy
+# Security policy
 
-## Supported Versions
+## Supported versions
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 1.0.x   | ✅ Active support  |
-| < 1.0   | ❌ Not supported   |
+| Version | Supported |
+| ------- | --------- |
+| 1.1.x   | ✅ Security fixes |
+| 1.0.x   | ❌ Please upgrade to 1.1.x |
 
-## Reporting a Vulnerability
+## Reporting a vulnerability
 
-**Please do NOT report security vulnerabilities through public GitHub issues.**
+**Do not report security vulnerabilities in public GitHub issues.**
 
-If you discover a security vulnerability, please send an email to:
+Report privately, by either:
 
-📧 **tahir.alichana@gmail.com**
+- GitHub's private vulnerability reporting: **Security → Report a vulnerability**
+  on this repository (when enabled), or
+- email to **tahir.alichana@gmail.com** with "virtualcapacity security" in the subject.
 
-Include the following information:
-- Affected plugin version
-- GLPI version
-- Description of the vulnerability
-- Steps to reproduce (if applicable)
-- Potential impact assessment
+Please include the plugin, GLPI and PHP versions, a description, steps to
+reproduce, and the impact you expect (for example: which GLPI profile can see
+data it should not).
 
-You should receive a response within **72 hours**. If the vulnerability is confirmed, we will:
+This is a volunteer-maintained project. The maintainer aims to acknowledge
+reports within 7 days, then to confirm the issue, prepare a fix and publish a
+patched release, and will credit you in the release notes unless you ask not
+to be named.
 
-1. Acknowledge receipt of the report
-2. Investigate and assess the impact
-3. Develop and test a fix
-4. Release a patched version
-5. Credit you in the release notes (unless you prefer to remain anonymous)
+## Security model
 
-## Security Best Practices
+What the plugin does, so reports can be checked against it:
 
-This plugin:
-- Uses GLPI's built-in `$DB->request()` iterator with parameterised queries — **no raw SQL interpolation**
-- Passes all output through `htmlspecialchars()` with `ENT_QUOTES` — **no XSS vectors**
-- Requires an authenticated GLPI session for all pages — **no unauthenticated access**
-- Does **not** write to the plugin source directory — user-generated files go to `GLPI_PLUGIN_DOC_DIR/virtualcapacity`
+- **Read-only.** It reads GLPI core inventory tables (memory, processors, hard
+  drives, volumes, virtual machines). It creates no tables and writes no data.
+- **Access control.** The tab is shown only inside a Computer record the user
+  can already open. The report page (`front/report.php`) is reached only by
+  authenticated users (GLPI 11's firewall) and checks `Computer::can($id, READ)`,
+  which enforces both the Computer read right and the user's entities.
+  VM-to-computer UUID matching is restricted to the user's entities.
+- **Queries** use GLPI's query builder (`$DB->request()`), never raw SQL with
+  user input. The only request parameter, `computers_id`, must be a positive
+  integer.
+- **Output** is rendered by Twig with auto-escaping; no value is marked raw.
+- **Content Security Policy.** No inline scripts or event handlers; the plugin
+  declares `csp_compliant`.

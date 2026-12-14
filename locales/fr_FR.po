@@ -164,3 +164,30 @@ msgid "drive"
 msgid_plural "drives"
 msgstr[0] "disque"
 msgstr[1] "disques"
+
+msgid "Total"
+msgstr "Total"
+
+msgid "Overcommitted"
+msgstr "Surallocation"
+
+msgid "Over by"
+msgstr "Dépassement de"
+
+msgid "physical cores"
+msgstr "cœurs physiques"
+
+msgid "vCPU:core ratio %s:1"
+msgstr "Ratio vCPU:cœur %s:1"
+
+msgid "No memory recorded for this host."
+msgstr "Aucune mémoire enregistrée pour cet hôte."
+
+msgid "No processor cores recorded for this host."
+msgstr "Aucun cœur de processeur enregistré pour cet hôte."
+
+msgid "Unknown"
+msgstr "Inconnu"
+
+msgid "VMs with unknown storage: %d. Unallocated storage cannot be calculated."
+msgstr "VM dont le stockage est inconnu : %d. Le stockage non alloué ne peut pas être calculé."

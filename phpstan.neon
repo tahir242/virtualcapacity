@@ -1,30 +1,17 @@
-
+includes:
+    - vendor/glpi-project/phpstan-glpi/extension.neon
 
 parameters:
-    level: 5
-
+    level: 6
     paths:
-        - src
         - front
+        - src
         - hook.php
         - setup.php
-
-    excludePaths:
-        - vendor
-        - node_modules (?)
-
+    # GLPI core sources: the plugin is checked inside a GLPI installation
+    # (plugins/virtualcapacity), as in GLPI's official plugin CI.
+    scanDirectories:
+        - ../../src
     bootstrapFiles:
         - tests/phpstan-bootstrap.php
-
-    # Treat GLPI globals ($DB, $CFG_GLPI) as known
-    dynamicConstantNames:
-        - GLPI_VERSION
-        - PLUGIN_VIRTUALCAPACITY_VERSION
-        - PLUGIN_VIRTUALCAPACITY_MIN_GLPI
-        - PLUGIN_VIRTUALCAPACITY_MAX_GLPI
-        - PLUGIN_VIRTUALCAPACITY_DIR
-        - PLUGIN_VIRTUALCAPACITY_WEBDIR
-        - GLPI_PLUGIN_DOC_DIR
-
-    # Report unmatched ignored errors (keeps config clean)
-    reportUnmatchedIgnoredErrors: false
+    treatPhpDocTypesAsCertain: false

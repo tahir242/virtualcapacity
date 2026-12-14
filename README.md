@@ -1,193 +1,172 @@
-# Virtual Capacity
+<p align="center">
+  <img src="misc/logo-256.png" alt="Virtual Capacity logo" width="96" height="96">
+</p>
 
-> **A GLPI plugin that adds a rich resource capacity dashboard to Computer records — showing physical RAM, CPU cores, storage, and VM allocations side-by-side.**
+<h1 align="center">Virtual Capacity for GLPI</h1>
 
-[![PHP Version](https://img.shields.io/badge/PHP-8.2%2B-blue?logo=php)](https://www.php.net/)
-[![GLPI Version](https://img.shields.io/badge/GLPI-11.0.x-orange)](https://glpi-project.org/)
-[![License](https://img.shields.io/badge/license-GPL%20v3%2B-green)](LICENSE)
-[![CI](https://github.com/tahir242/virtualcapacity/actions/workflows/ci.yml/badge.svg)](https://github.com/tahir242/virtualcapacity/actions/workflows/ci.yml)
+<p align="center">
+  See at a glance how much of a hypervisor's RAM, CPU and storage its virtual machines use — and when they are overcommitted.
+</p>
+
+<p align="center">
+  <a href="https://github.com/tahir242/virtualcapacity/actions/workflows/continuous-integration.yml"><img src="https://github.com/tahir242/virtualcapacity/actions/workflows/continuous-integration.yml/badge.svg" alt="Continuous integration"></a>
+  <a href="https://github.com/tahir242/virtualcapacity/releases/latest"><img src="https://img.shields.io/github/v/release/tahir242/virtualcapacity?sort=semver" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/GLPI-11.0.x-blue" alt="GLPI 11.0.x">
+  <img src="https://img.shields.io/badge/PHP-8.2%2B-777bb4" alt="PHP 8.2+">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/tahir242/virtualcapacity" alt="Licence: GPL-3.0-or-later"></a>
+</p>
 
 ---
+
+**Virtual Capacity** is a [GLPI](https://glpi-project.org/) 11 plugin for IT
+teams who run hypervisors and already inventory them, with their virtual
+machines, in GLPI. It adds a **Resource Capacity** tab to every computer
+that hosts virtual machines, comparing the host's physical resources with what
+its VMs are allocated — no extra agent, no extra database tables.
+
+![The Resource Capacity tab on a hypervisor](misc/screenshots/capacity_tab.png)
 
 ## Features
 
-| Section | What it shows |
-|---------|--------------|
-| **Summary Cards** | Physical RAM, Allocated RAM, Available RAM, CPU Cores, Physical Storage, Storage Summary |
-| **Utilisation Bars** | RAM, CPU Core, and Disk utilisation — colour-coded green → amber → red |
-| **Physical Drives** | Drive model, type (SSD/HDD/NVMe badge), raw capacity, serial number |
-| **Logical Volumes** | Mount point, filesystem, total/free size, per-volume progress bar |
-| **VM Breakdown** | Per-VM RAM and vCPU allocation, storage, RAM share bar, totals and available rows |
-| **Print Report** | One-click **Print Report** button in the tab toolbar, or direct URL access |
-
-### Highlights
-
-- **Zero custom database tables** — reads exclusively from GLPI core tables populated by [GLPI Agent](https://glpi-agent.readthedocs.io/)
-- **Dual-source capacity merge** — uses `GREATEST(per_item_capacity, model_default)` so RAID volumes always show a sensible capacity
-- **Colour-coded thresholds** — green < 60%, amber 60–79%, red ≥ 80% for instant visual triage
-- **PSR-4 autoloading** — `GlpiPlugin\Virtualcapacity\` namespace
-- **Three-layer architecture** — `Capacity.php` (data) · `CapacityRenderer.php` (controller) · Twig templates (view)
-- **Twig-native rendering** — all HTML lives in `templates/` using GLPI 11's `TemplateRenderer`; no PHP `echo` in the presentation layer
-- **Tab/Profile separation** — `Profile.php` owns tab registration; `Capacity.php` owns data; no cross-concern coupling
-- **GLPI 11.x compatible** with Bootstrap 5, Tabler Icons, Symfony HTTP exceptions, and `Glpi\DBAL\QueryExpression`
-
----
+- **RAM** — physical memory, memory allocated to VMs, and what is left, or by
+  how much the host is overcommitted.
+- **CPU** — physical cores, vCPUs allocated and the vCPU:core ratio.
+- **Storage** — physical drives (SSD / HDD / NVMe), logical volumes with usage
+  bars, and storage allocated to VMs.
+- **VM breakdown** — RAM, vCPUs, storage and RAM share of every VM on the host.
+- **Printable report** — the same view on its own page, ready to print or save
+  as PDF for capacity reviews.
+- **Clear warnings** — green below 60 %, amber from 60 %, red from 80 % and
+  whenever a resource is overcommitted.
+- **Read-only and safe** — reads GLPI's existing inventory, writes nothing, and
+  respects GLPI's Computer rights and entities.
+- **Translated** — English and French; more languages welcome.
 
 ## Requirements
 
-| Dependency | Minimum version |
-|-----------|----------------|
-| GLPI      | 11.0.0         |
-| PHP       | 8.2            |
-| GLPI Agent (for inventory data) | any |
-
----
+| Component | Version |
+|---|---|
+| GLPI | 11.0.x |
+| PHP | 8.2 or later (as required by GLPI 11) |
+| Inventory | Hosts and their virtual machines inventoried in GLPI, e.g. by [GLPI Agent](https://glpi-agent.readthedocs.io/) |
 
 ## Installation
 
-### Method 1 — GLPI Marketplace (recommended)
+### From a release archive
 
-1. Go to **Setup → Plugins → Marketplace**
-2. Search for **Virtual Capacity**
-3. Click **Install**, then **Enable**
+1. Download `glpi-virtualcapacity-<version>.tar.bz2` from the
+   [releases page](https://github.com/tahir242/virtualcapacity/releases).
+2. Extract it into GLPI's `plugins/` folder. It creates `plugins/virtualcapacity/`:
 
-### Method 2 — Manual Installation
+   ```bash
+   cd /path/to/glpi/plugins
+   tar -xjf glpi-virtualcapacity-1.1.0.tar.bz2
+   ```
 
-```bash
-# From your GLPI plugins directory
-cd /path/to/glpi/plugins
+3. In GLPI, open **Setup → Plugins**, then **Install** and **Enable**
+   *Virtual Capacity*. Or from the command line:
 
-# Download the latest release archive
-wget https://github.com/tahir242/virtualcapacity/releases/latest/download/virtualcapacity.zip
-unzip virtualcapacity.zip
+   ```bash
+   php bin/console plugin:install --username=<glpi-admin-login> virtualcapacity
+   php bin/console plugin:activate virtualcapacity
+   ```
 
-# Set correct ownership
-chown -R www-data:www-data virtualcapacity/
-```
+The plugin has not been submitted to the GLPI Plugin Directory or the
+Marketplace yet. Once it is listed there, it can be installed from
+**Setup → Plugins → Marketplace**.
 
-Then go to **Setup → Plugins** in GLPI, find *Virtual Capacity*, and click **Install** → **Enable**.
-
-### Method 3 — Git Clone (development)
+### From source (for development)
 
 ```bash
 cd /path/to/glpi/plugins
 git clone https://github.com/tahir242/virtualcapacity.git
 cd virtualcapacity
-composer install --no-dev --optimize-autoloader
+composer install
 ```
 
----
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the development workflow.
+
+### Upgrading
+
+Replace the `plugins/virtualcapacity/` folder with the new release, then open
+**Setup → Plugins** and click **Update** if GLPI asks for it. The plugin keeps
+no data of its own, so nothing is lost.
+
+### Uninstalling
+
+**Setup → Plugins → Virtual Capacity → Disable → Uninstall**, then delete the
+`plugins/virtualcapacity/` folder. No tables or settings are left behind.
 
 ## Usage
 
-After activation, open any **Computer** record in GLPI:
+1. Open **Assets → Computers** and select a hypervisor, a computer whose
+   **Virtualization** tab lists virtual machines.
+2. Open the **Resource Capacity** tab.
+3. Click **Print Report** for the printable page, then **Print / Export PDF**.
 
-1. Navigate to **Assets → Computers**
-2. Open a Computer that has been inventoried by GLPI Agent
-3. Click the **Resource Capacity** tab
+The report page can also be opened directly:
+`https://<your-glpi>/plugins/virtualcapacity/front/report.php?computers_id=<id>`.
 
-The full dashboard will appear. To generate a printable report, click the **Print Report** button in the tab toolbar (opens in a new tab), or navigate directly to:
+## How the figures are calculated
 
-```
-https://your-glpi-instance/plugins/virtualcapacity/front/report.php?computers_id=<id>
-```
+All figures come from GLPI's core inventory tables; nothing is stored by the plugin.
 
-On the report page, click **Print / Export PDF** to open your browser's print dialog (supports Save as PDF).
+| Figure | Source | Rule |
+|---|---|---|
+| Physical RAM | Computer → Components → Memory | Sum of module sizes; the memory model's default size is used when a module has no size |
+| Physical cores | Components → Processors | Sum of cores per processor; the model's default core count is used when empty |
+| Physical storage | Components → Hard drives | Sum of drive capacities (the larger of the drive's and its model's capacity) |
+| Volumes | Volumes tab | Size and free space of each mounted volume |
+| VM RAM / vCPUs | Virtualization tab | Sum over the host's virtual machines |
+| VM storage | The VM's own computer record | Matched by the VM's UUID, within the user's entities; "N/A" when no match |
+| Available | Physical − allocated | Shown as "Overcommitted / Over by" when negative |
 
----
+Usage percentages are not capped: a host whose VMs have 12 vCPUs on 6 cores
+shows **200 %**. Unallocated storage is shown as **Unknown** when the storage
+of any VM cannot be resolved, rather than overstating what is free.
 
-## Architecture
+## Permissions and security
 
-```
-plugins/virtualcapacity/
-├── src/
-│   ├── Capacity.php          # Data layer — DB queries only, no HTML
-│   ├── CapacityRenderer.php  # Controller — pre-computes display values,
-│   │                         #   calls TemplateRenderer; no echo/HTML
-│   └── Profile.php           # Tab registration — CommonGLPI interface
-├── templates/
-│   ├── capacity_tab.html.twig         # Root wrapper + toolbar
-│   └── partials/
-│       ├── metric_cards.html.twig     # ROW 1: six summary cards
-│       ├── progress_bars.html.twig    # ROW 2: RAM/CPU/Disk bars
-│       ├── storage_tables.html.twig   # ROW 3: drives + volumes tables
-│       └── vm_breakdown.html.twig     # ROW 4: VM breakdown table
-├── front/
-│   └── report.php            # Standalone printable report page
-└── public/
-    └── virtualcapacity.css   # Scoped CSS (.vc-tab prefix), no inline styles
-```
+- The tab appears inside a computer only for users who can already open that computer.
+- The report page requires a GLPI login and checks the Computer read right and
+  the user's entities for the requested computer.
+- The plugin uses GLPI's query builder, Twig auto-escaping and no inline scripts
+  (it is compatible with GLPI's Content Security Policy).
 
-### Design decisions
+Report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
 
-| Decision | Rationale |
-|----------|-----------|
-| Twig templates via `TemplateRenderer` | GLPI 11 native; auto-registered under `@virtualcapacity/` namespace |
-| All derived values pre-computed in PHP | Avoids a Twig extension; templates stay logic-free |
-| `Profile` separate from `Capacity` | Separation of concerns — tab plumbing vs. data access |
-| `Glpi\DBAL\QueryExpression` | Replaces deprecated root-namespace `\QueryExpression` |
-| `BadRequestHttpException` | Replaces deprecated `Html::displayErrorAndDie()` |
-| CSS custom properties (`:root`) | Single source of truth for heading/badge colours |
+## FAQ
 
----
+**The Resource Capacity tab does not appear.**
+It is shown only on computers that host at least one virtual machine. Check the
+computer's **Virtualization** tab, and that the plugin is enabled in **Setup → Plugins**.
 
-## Data Sources
+**RAM or cores show "N/A".**
+GLPI has no memory or processor components recorded for that host. Run an
+inventory with GLPI Agent, or add the components manually.
 
-The plugin reads these GLPI core tables (no writes):
+**A VM's storage shows "N/A".**
+The VM's own computer record could not be found by UUID, or it is in an entity
+you cannot see. Inventory the VM itself (GLPI Agent inside the guest), and make
+sure its UUID matches the one the hypervisor reports.
 
-| Table | Data |
-|-------|------|
-| `glpi_items_devicememories` | Physical RAM per memory stick |
-| `glpi_items_deviceprocessors` | Physical CPU sockets / cores |
-| `glpi_itemvirtualmachines` | VM definitions with RAM and vCPU allocations |
-| `glpi_items_deviceharddrives` | Physical hard drives with per-item capacity |
-| `glpi_deviceharddrives` | Drive model definitions with `capacity_default` |
-| `glpi_deviceharddrivetypes` | Drive type labels (SSD, HDD, NVMe, …) |
-| `glpi_items_disks` | Logical partitions / mount points |
-| `glpi_filesystems` | Filesystem labels (NTFS, ext4, …) |
+**The numbers differ from my hypervisor's console.**
+The plugin shows what GLPI's inventory contains, which is as fresh as the last
+inventory run. Sizes use binary units (1 GB = 1024 MB).
 
----
+## Contributing
 
-## Screenshots
-
-![Resource Capacity Tab](misc/screenshots/capacity_tab.png)
-
----
-
-## Development
-
-```bash
-# Install dev dependencies
-composer install
-
-# Check code quality
-composer run lint      # PHP parallel lint
-composer run cs        # PHP-CS-Fixer dry run
-composer run phpstan   # PHPStan static analysis
-composer run qa        # All checks
-
-# Fix coding standards automatically
-composer run cs-fix
-```
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for full contribution guidelines.
-
----
+Contributions are welcome — code, translations, documentation, bug reports and
+ideas. Start with [CONTRIBUTING.md](CONTRIBUTING.md) and issues labelled
+[`good first issue`](https://github.com/tahir242/virtualcapacity/labels/good%20first%20issue).
+Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+For questions and help, see [SUPPORT.md](SUPPORT.md).
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md) for a full list of changes between releases.
+See [CHANGELOG.md](CHANGELOG.md). Versions follow [Semantic Versioning](https://semver.org/).
 
----
+## Licence
 
-## License
-
-Released under the [GNU General Public License v3+](LICENSE).
-
----
-
-## Support
-
-- 🐛 **Bug reports**: [GitHub Issues](https://github.com/tahir242/virtualcapacity/issues)
-- 💡 **Feature requests**: [GitHub Issues](https://github.com/tahir242/virtualcapacity/issues)
-- 🔒 **Security vulnerabilities**: see [SECURITY.md](SECURITY.md)
+Virtual Capacity is free software, released under the
+[GNU General Public License v3.0 or later](LICENSE).

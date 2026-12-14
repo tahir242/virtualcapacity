@@ -1,0 +1,63 @@
+name: "Release"
+
+# Builds the Marketplace package with GLPI's official build action
+# (glpi-project/tools: git archive under a top-level "virtualcapacity/"
+# folder, release files only, compiled .mo locales) and attaches it to a
+# DRAFT GitHub release. A maintainer reviews and publishes the draft.
+#
+# Tags are plain versions, as in GLPI's own plugins: 1.1.0, not v1.1.0.
+
+on:
+  push:
+    tags:
+      - "[0-9]+.[0-9]+.[0-9]+"
+
+permissions:
+  contents: "write"
+
+jobs:
+  release:
+    name: "Build package and draft release"
+    runs-on: "ubuntu-latest"
+    steps:
+      - name: "Checkout"
+        uses: "actions/checkout@v4"
+        with:
+          fetch-depth: 0
+
+      - name: "Check version consistency"
+        env:
+          TAG: "${{ github.ref_name }}"
+        run: |
+          grep -q "define('PLUGIN_VIRTUALCAPACITY_VERSION', '${TAG}')" setup.php \
+            || { echo "::error::setup.php version does not match tag ${TAG}"; exit 1; }
+          grep -q "<num>${TAG}</num>" virtualcapacity.xml \
+            || { echo "::error::virtualcapacity.xml has no <num>${TAG}</num>"; exit 1; }
+          grep -q "^## \[${TAG}\]" CHANGELOG.md \
+            || { echo "::error::CHANGELOG.md has no [${TAG}] section"; exit 1; }
+
+      - name: "Build package"
+        id: "build-package"
+        uses: "glpi-project/tools/github-actions/build-package@0.8.4"
+        with:
+          plugin-version: "${{ github.ref_name }}"
+
+      - name: "Check package layout"
+        env:
+          PACKAGE: "${{ steps.build-package.outputs.package-path }}"
+        run: |
+          tops=$(tar -tjf "$PACKAGE" | cut -d/ -f1 | sort -u)
+          [ "$tops" = "virtualcapacity" ] || { echo "::error::unexpected top-level entries: $tops"; exit 1; }
+          tar -tjf "$PACKAGE" | grep -q '^virtualcapacity/setup.php$'
+          tar -tjf "$PACKAGE" | grep -q '^virtualcapacity/locales/fr_FR.mo$'
+
+      - name: "Create draft release"
+        env:
+          GH_TOKEN: "${{ github.token }}"
+          TAG: "${{ github.ref_name }}"
+          PACKAGE: "${{ steps.build-package.outputs.package-path }}"
+        run: |
+          gh release create "$TAG" "$PACKAGE" \
+            --draft \
+            --title "Virtual Capacity $TAG" \
+            --notes "See [CHANGELOG.md](https://github.com/${GITHUB_REPOSITORY}/blob/${TAG}/CHANGELOG.md) for the changes in this release."

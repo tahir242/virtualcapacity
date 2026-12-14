@@ -9,9 +9,9 @@
  *
  * This file is part of Virtual Capacity.
  *
- * Virtual Capacity is free software; you can redistribute it and/or modify
+ * Virtual Capacity is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation; either version 2 of the License, or
+ * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
  * Virtual Capacity is distributed in the hope that it will be useful,
@@ -20,22 +20,13 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with Virtual Capacity. If not, see <http://www.gnu.org/licenses/>.
+ * along with Virtual Capacity. If not, see <https://www.gnu.org/licenses/>.
  * -------------------------------------------------------------------------
- *
  * @copyright Copyright (C) 2022-2026 by Virtual Capacity plugin team.
- * @license   GPL v3+ https://www.gnu.org/licenses/gpl-3.0.html
- *
+ * @license   GPLv3+ https://www.gnu.org/licenses/gpl-3.0.html
  * @link      https://github.com/tahir242/virtualcapacity
  * -------------------------------------------------------------------------
  */
-
-// ----------------------------------------------------------------------
-// Author:  Tahir Ali Channa
-// Purpose: Tab registration layer — registers the "Resource Capacity" tab
-//          on Computer objects and delegates rendering to CapacityRenderer.
-//          All data retrieval is handled by the Capacity data layer.
-// ----------------------------------------------------------------------
 
 declare(strict_types=1);
 
@@ -45,13 +36,12 @@ use CommonGLPI;
 use Computer;
 
 /**
- * Class Profile
+ * The "Resource Capacity" tab on Computer records.
  *
- * Implements the CommonGLPI tab interface for the Virtual Capacity plugin.
- * Responsible solely for tab registration and delegating rendering to
- * CapacityRenderer. Data access is provided by the Capacity class.
+ * Only decides whether the tab is shown and delegates rendering to
+ * CapacityRenderer. Data access lives in Capacity.
  */
-class Profile extends CommonGLPI
+class CapacityTab extends CommonGLPI
 {
     // ------------------------------------------------------------------
     // Tab Registration
@@ -85,7 +75,14 @@ class Profile extends CommonGLPI
      */
     public function getTabNameForItem(CommonGLPI $item, $withtemplate = 0): string
     {
-        if ($item instanceof Computer && (int) $withtemplate === 0) {
+        // Only hypervisors (computers hosting at least one VM) get the tab:
+        // on a desktop or a guest VM every "allocated to VMs" figure is empty
+        // or misleading.
+        if (
+            $item instanceof Computer
+            && (int) $withtemplate === 0
+            && Capacity::countLinkedVMs((int) $item->getID()) > 0
+        ) {
             return '<span class="d-flex align-items-center">'
                 . '<i class="' . self::getIcon() . ' me-2"></i>'
                 . self::getTypeName()

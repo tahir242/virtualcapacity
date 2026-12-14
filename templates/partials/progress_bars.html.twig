@@ -1,4 +1,32 @@
 {#
+ # -------------------------------------------------------------------------
+ # Virtual Capacity plugin for GLPI
+ # -------------------------------------------------------------------------
+ #
+ # LICENSE
+ #
+ # This file is part of Virtual Capacity.
+ #
+ # Virtual Capacity is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version.
+ #
+ # Virtual Capacity is distributed in the hope that it will be useful,
+ # but WITHOUT ANY WARRANTY; without even the implied warranty of
+ # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ # GNU General Public License for more details.
+ #
+ # You should have received a copy of the GNU General Public License
+ # along with Virtual Capacity. If not, see <https://www.gnu.org/licenses/>.
+ # -------------------------------------------------------------------------
+ # @copyright Copyright (C) 2022-2026 by Virtual Capacity plugin team.
+ # @license   GPLv3+ https://www.gnu.org/licenses/gpl-3.0.html
+ # @link      https://github.com/tahir242/virtualcapacity
+ # -------------------------------------------------------------------------
+ #}
+
+{#
   templates/partials/progress_bars.html.twig
   ROW 2 — RAM / CPU / Disk utilisation progress bars
 #}
@@ -11,17 +39,27 @@
         <i class="fas fa-memory me-1 text-primary"></i> {{ i18n.ram_util }}
       </div>
       <div class="card-body">
+        {% if not has_ram_data %}
+          <div class="vc-empty-state p-0">
+            <i class="fas fa-info-circle me-1"></i> {{ i18n.no_ram_data }}
+          </div>
+        {% else %}
         <div class="d-flex justify-content-between small text-muted mb-1">
           <span>{{ i18n.used }}: {{ alloc_ram_gb }} GB ({{ ram_used_pct }}%)</span>
-          <span>{{ i18n.free }}: {{ avail_ram_gb }} GB ({{ ram_avail_pct }}%)</span>
+          {% if ram_overcommit %}
+            <span class="text-danger fw-semibold">{{ i18n.over_by }}: {{ over_ram_gb }} GB</span>
+          {% else %}
+            <span>{{ i18n.free }}: {{ avail_ram_gb }} GB ({{ ram_avail_pct }}%)</span>
+          {% endif %}
         </div>
-        <div class="progress vc-progress-lg" role="progressbar"
-             aria-valuenow="{{ ram_used_pct }}" aria-valuemin="0" aria-valuemax="100">
-          <div class="progress-bar {{ ram_bar_class }} fw-semibold" style="width:{{ ram_used_pct }}%;">{{ ram_used_pct }}%</div>
+        <div class="progress vc-progress-lg" role="progressbar" aria-label="{{ i18n.ram_util }}"
+             aria-valuenow="{{ ram_bar_pct }}" aria-valuemin="0" aria-valuemax="100">
+          <div class="progress-bar {{ ram_bar_class }} fw-semibold" style="width:{{ ram_bar_pct }}%;">{{ ram_used_pct }}%</div>
           {% if ram_avail_pct > 0 %}
             <div class="progress-bar bg-light text-dark fw-semibold" style="width:{{ ram_avail_pct }}%;">{{ ram_avail_pct }}%</div>
           {% endif %}
         </div>
+        {% endif %}
       </div>
     </div>
   </div>
@@ -33,17 +71,27 @@
         <i class="fas fa-microchip me-1 text-info"></i> {{ i18n.cpu_util }}
       </div>
       <div class="card-body">
+        {% if not has_cpu_data %}
+          <div class="vc-empty-state p-0">
+            <i class="fas fa-info-circle me-1"></i> {{ i18n.no_cpu_data }}
+          </div>
+        {% else %}
         <div class="d-flex justify-content-between small text-muted mb-1">
           <span>{{ i18n.used }}: {{ alloc_vcpu }} {{ i18n.vcpus }} ({{ core_used_pct }}%)</span>
-          <span>{{ i18n.free }}: {{ avail_cores }} {{ i18n.cores }} ({{ core_avail_pct }}%)</span>
+          {% if cpu_overcommit %}
+            <span class="text-danger fw-semibold">{{ i18n.over_by }}: {{ over_vcpu }} {{ i18n.vcpus }}</span>
+          {% else %}
+            <span>{{ i18n.free }}: {{ avail_cores }} {{ i18n.cores }} ({{ core_avail_pct }}%)</span>
+          {% endif %}
         </div>
-        <div class="progress vc-progress-lg" role="progressbar"
-             aria-valuenow="{{ core_used_pct }}" aria-valuemin="0" aria-valuemax="100">
-          <div class="progress-bar {{ core_bar_class }} fw-semibold" style="width:{{ core_used_pct }}%;">{{ core_used_pct }}%</div>
+        <div class="progress vc-progress-lg" role="progressbar" aria-label="{{ i18n.cpu_util }}"
+             aria-valuenow="{{ core_bar_pct }}" aria-valuemin="0" aria-valuemax="100">
+          <div class="progress-bar {{ core_bar_class }} fw-semibold" style="width:{{ core_bar_pct }}%;">{{ core_used_pct }}%</div>
           {% if core_avail_pct > 0 %}
             <div class="progress-bar bg-light text-dark fw-semibold" style="width:{{ core_avail_pct }}%;">{{ core_avail_pct }}%</div>
           {% endif %}
         </div>
+        {% endif %}
       </div>
     </div>
   </div>
@@ -60,7 +108,7 @@
           <span>{{ i18n.used }}: {{ log_used_gb }} GB ({{ disk_used_pct }}%)</span>
           <span>{{ i18n.free }}: {{ log_free_gb }} GB ({{ disk_free_pct }}%)</span>
         </div>
-        <div class="progress vc-progress-lg" role="progressbar"
+        <div class="progress vc-progress-lg" role="progressbar" aria-label="{{ i18n.disk_util }}"
              aria-valuenow="{{ disk_used_pct }}" aria-valuemin="0" aria-valuemax="100">
           <div class="progress-bar {{ disk_bar_class }} fw-semibold" style="width:{{ disk_used_pct }}%;">{{ disk_used_pct }}%</div>
           {% if disk_free_pct > 0 %}

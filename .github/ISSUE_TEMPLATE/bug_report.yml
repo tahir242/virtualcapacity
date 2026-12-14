@@ -1,0 +1,76 @@
+name: "Bug report"
+description: "Something in the Resource Capacity tab or the report is wrong or broken."
+labels: ["bug", "needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug.
+        **Security vulnerabilities must not be reported here** — see the [security policy](https://github.com/tahir242/virtualcapacity/security/policy).
+  - type: input
+    id: plugin-version
+    attributes:
+      label: "Plugin version"
+      description: "Setup → Plugins, Version column."
+      placeholder: "1.1.0"
+    validations:
+      required: true
+  - type: input
+    id: glpi-version
+    attributes:
+      label: "GLPI version"
+      placeholder: "11.0.8"
+    validations:
+      required: true
+  - type: input
+    id: php-version
+    attributes:
+      label: "PHP version"
+      placeholder: "8.3"
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: "Where does it happen?"
+      options:
+        - "Resource Capacity tab on a computer"
+        - "Printable report page (front/report.php)"
+        - "Plugin install / uninstall / activation"
+        - "Other"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Steps to reproduce"
+      placeholder: |
+        1. Open computer "..." (a hypervisor with N VMs)
+        2. Open the Resource Capacity tab
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: "Expected result"
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: "Actual result"
+      description: "Screenshots help. Please hide hostnames, serial numbers or other data you consider sensitive."
+    validations:
+      required: true
+  - type: textarea
+    id: data
+    attributes:
+      label: "Inventory data involved"
+      description: "For wrong figures: what GLPI shows for this computer in Components (memory, processors, hard drives), Volumes and Virtualization tabs."
+  - type: textarea
+    id: logs
+    attributes:
+      label: "Relevant log lines"
+      description: "From files/_log/php-errors.log or the browser console. Remove anything sensitive."
+      render: "text"
