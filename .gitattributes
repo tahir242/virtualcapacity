@@ -4,13 +4,12 @@
 *.mo binary
 
 # Keep development files out of GitHub's automatic "Source code" archives.
-# Marketplace packages are built separately (see docs/RELEASING.md).
+# Marketplace packages are built by the Release workflow.
 /.github            export-ignore
 /.gitattributes     export-ignore
 /.gitignore         export-ignore
 /.ignore-release    export-ignore
 /.php-cs-fixer.php  export-ignore
-/docs               export-ignore
 /misc               export-ignore
 /phpstan.neon       export-ignore
 /phpunit.xml        export-ignore
