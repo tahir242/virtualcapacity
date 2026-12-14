@@ -275,3 +275,9 @@
         print-color-adjust: exact;
     }
 }
+
+/* Setup > Plugins (Marketplace view): show this plugin's version on its own
+   line under the author, instead of directly after the author's name. */
+li.plugin[data-key="virtualcapacity"] .misc-right .version {
+    display: block;
+}

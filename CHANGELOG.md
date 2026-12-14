@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Plugin icon (`logo.png`) shown in **Setup → Plugins**.
+- The plugin version is shown on its own line under the author in **Setup → Plugins**.
 - Up-to-date screenshot of the Resource Capacity tab.
 
 ## [1.1.0] — 2026-12-14
