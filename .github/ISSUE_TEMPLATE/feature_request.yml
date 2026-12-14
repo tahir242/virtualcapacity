@@ -1,0 +1,27 @@
+name: "Feature request"
+description: "Suggest an improvement or a new capacity view."
+labels: ["enhancement", "needs triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: "What problem would this solve?"
+      description: "Describe the situation you are in, e.g. \"I plan VM placement across 20 hosts and need to...\""
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: "Proposed solution"
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: "Alternatives considered"
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: "Contribution"
+      options:
+        - label: "I would like to work on this myself."
