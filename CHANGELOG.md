@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] — 2026-12-31
+
 ### Fixed
 - `tools/compile_mo.php` now compiles plural entries (`msgid_plural` / `msgstr[n]`) and keeps the PO header, so plural translations are no longer dropped from the locally compiled `.mo`.
 
@@ -98,7 +100,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - GLPI 11.0.x
 - PHP 8.2+
 
-[Unreleased]: https://github.com/tahir242/virtualcapacity/compare/1.1.2...HEAD
+[Unreleased]: https://github.com/tahir242/virtualcapacity/compare/1.2.0...HEAD
+[1.2.0]: https://github.com/tahir242/virtualcapacity/compare/1.1.2...1.2.0
 [1.1.2]: https://github.com/tahir242/virtualcapacity/compare/1.1.1...1.1.2
 [1.1.1]: https://github.com/tahir242/virtualcapacity/compare/1.1.0...1.1.1
 [1.1.0]: https://github.com/tahir242/virtualcapacity/compare/v1.0.0...1.1.0

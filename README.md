@@ -40,7 +40,7 @@ its VMs are allocated — no extra agent, no extra database tables.
   whenever a resource is overcommitted.
 - **Read-only and safe** — reads GLPI's existing inventory, writes nothing, and
   respects GLPI's Computer rights and entities.
-- **Translated** — English and French; more languages welcome.
+- **Translated** — English, French and Simplified Chinese; more languages welcome.
 
 ## Requirements
 
