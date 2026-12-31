@@ -1,0 +1,191 @@
+# virtualcapacity 简体中文翻译
+# Copyright (C) 2022-2026 by Virtual Capacity plugin team.
+# This file is distributed under the same license as the virtualcapacity package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: GLPI Plugin virtualcapacity 1.0.0\n"
+"Report-Msgid-Bugs-To: https://github.com/tahir242/virtualcapacity/issues\n"
+"POT-Creation-Date: 2026-07-27 00:00+0500\n"
+"PO-Revision-Date: 2026-12-31 00:00+0800\n"
+"Last-Translator: wevachu\n"
+"Language-Team: Chinese (Simplified)\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Resource Capacity"
+msgstr "资源容量"
+
+msgid "Physical RAM"
+msgstr "物理内存"
+
+msgid "Allocated to VMs"
+msgstr "已分配给虚拟机"
+
+msgid "Available RAM"
+msgstr "可用内存"
+
+msgid "CPU Cores"
+msgstr "CPU 核心"
+
+msgid "Physical Storage"
+msgstr "物理存储"
+
+msgid "Storage Summary"
+msgstr "存储摘要"
+
+msgid "RAM Utilisation"
+msgstr "内存使用率"
+
+msgid "CPU Core Utilisation"
+msgstr "CPU 核心使用率"
+
+msgid "Disk Utilisation"
+msgstr "磁盘使用率"
+
+msgid "Used"
+msgstr "已用"
+
+msgid "Free"
+msgstr "空闲"
+
+msgid "Physical Hard Drives"
+msgstr "物理硬盘"
+
+msgid "Logical Volumes / Partitions"
+msgstr "逻辑卷 / 分区"
+
+msgid "Drive / Model"
+msgstr "驱动器 / 型号"
+
+msgid "Type"
+msgstr "类型"
+
+msgid "Capacity"
+msgstr "容量"
+
+msgid "Serial"
+msgstr "序列号"
+
+msgid "Total Capacity"
+msgstr "总容量"
+
+msgid "Volume Name"
+msgstr "卷名"
+
+msgid "Filesystem"
+msgstr "文件系统"
+
+msgid "Total Size"
+msgstr "总大小"
+
+msgid "Free Size"
+msgstr "空闲大小"
+
+msgid "Usage"
+msgstr "使用率"
+
+msgid "Virtual Machine Breakdown"
+msgstr "虚拟机明细"
+
+msgid "VM Name"
+msgstr "虚拟机名称"
+
+msgid "RAM Allocated"
+msgstr "已分配内存"
+
+msgid "vCPUs"
+msgstr "vCPU"
+
+msgid "RAM Share"
+msgstr "内存占比"
+
+msgid "Total Allocated"
+msgstr "已分配总量"
+
+msgid "Available (Unallocated)"
+msgstr "可用（未分配）"
+
+msgid "No virtual machines linked to this host."
+msgstr "此主机未关联任何虚拟机。"
+
+msgid "No physical hard drives found for this host."
+msgstr "未找到此主机的物理硬盘。"
+
+msgid "No logical volumes found for this host."
+msgstr "未找到此主机的逻辑卷。"
+
+msgid "vCPUs allocated"
+msgstr "已分配 vCPU"
+
+msgid "cores"
+msgstr "核心"
+
+msgid "N/A"
+msgstr "不适用"
+
+msgid "(unnamed)"
+msgstr "（未命名）"
+
+msgid "No volume data"
+msgstr "无卷数据"
+
+msgid "Missing or invalid computer ID."
+msgstr "计算机 ID 缺失或无效。"
+
+msgid "Access denied or computer not found."
+msgstr "访问被拒绝，或未找到该计算机。"
+
+msgid "Capacity Report — %s"
+msgstr "容量报告 — %s"
+
+msgid "Generated: %s"
+msgstr "生成时间：%s"
+
+msgid "Back to Computer"
+msgstr "返回计算机"
+
+msgid "Print / Export PDF"
+msgstr "打印 / 导出 PDF"
+
+msgid "This plugin requires PHP 8.2 or higher."
+msgstr "此插件需要 PHP 8.2 或更高版本。"
+
+#. Plural form
+msgid "%d VM"
+msgid_plural "%d VMs"
+msgstr[0] "%d 台虚拟机"
+
+msgid "drive"
+msgid_plural "drives"
+msgstr[0] "个驱动器"
+
+msgid "Total"
+msgstr "总计"
+
+msgid "Overcommitted"
+msgstr "已超额分配"
+
+msgid "Over by"
+msgstr "超出"
+
+msgid "physical cores"
+msgstr "物理核心"
+
+msgid "vCPU:core ratio %s:1"
+msgstr "vCPU 与核心之比 %s:1"
+
+msgid "No memory recorded for this host."
+msgstr "未记录此主机的内存。"
+
+msgid "No processor cores recorded for this host."
+msgstr "未记录此主机的处理器核心。"
+
+msgid "Unknown"
+msgstr "未知"
+
+msgid "VMs with unknown storage: %d. Unallocated storage cannot be calculated."
+msgstr "存储未知的虚拟机：%d 台。无法计算未分配存储。"

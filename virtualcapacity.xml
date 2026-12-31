@@ -69,6 +69,7 @@ Le plugin ne crée aucune table et ne modifie aucune donnée. L'accès suit les 
     <langs>
         <lang>en_GB</lang>
         <lang>fr_FR</lang>
+        <lang>zh_CN</lang>
     </langs>
     <license>GPL v3+</license>
     <tags>
