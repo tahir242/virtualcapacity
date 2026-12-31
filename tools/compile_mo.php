@@ -79,14 +79,57 @@ while ($i < $total) {
             $i++;
         }
 
-        // Skip blank: the header entry
-        if ($id === '') {
-            continue;
-        }
-
-        // Expect msgstr next (skip blanks)
+        // Expect msgid_plural or msgstr next (skip blanks). The header
+        // entry (msgid "") is kept: its Plural-Forms line tells gettext
+        // how to pick a plural form.
         while ($i < $total && rtrim($lines[$i]) === '') {
             $i++;
+        }
+
+        if ($i < $total && str_starts_with(rtrim($lines[$i]), 'msgid_plural ')) {
+            $rawPlural = substr(rtrim($lines[$i]), 13);
+            $pluralId  = '';
+            if (preg_match('/^"(.*)"$/', rtrim($rawPlural), $m)) {
+                $pluralId = stripcslashes($m[1]);
+                $i++;
+            }
+            while ($i < $total && preg_match('/^"(.*)"$/', rtrim($lines[$i]), $m)) {
+                $pluralId .= stripcslashes($m[1]);
+                $i++;
+            }
+
+            // Collect msgstr[0], msgstr[1], ... (skip blanks between)
+            $forms = [];
+            while ($i < $total) {
+                while ($i < $total && rtrim($lines[$i]) === '') {
+                    $i++;
+                }
+                if ($i >= $total || !preg_match('/^msgstr\[(\d+)\] (".*")$/', rtrim($lines[$i]), $m)) {
+                    break;
+                }
+                $index = (int) $m[1];
+                $form  = stripcslashes(substr($m[2], 1, -1));
+                $i++;
+                while ($i < $total && preg_match('/^"(.*)"$/', rtrim($lines[$i]), $m)) {
+                    $form .= stripcslashes($m[1]);
+                    $i++;
+                }
+                $forms[$index] = $form;
+            }
+
+            if ($forms !== []) {
+                ksort($forms);
+                $ordered = [];
+                for ($index = 0; $index <= max(array_keys($forms)); $index++) {
+                    $ordered[] = $forms[$index] ?? '';
+                }
+                if (implode('', $ordered) !== '') {
+                    // GNU MO plural entry: msgid and msgid_plural joined
+                    // by a NUL byte, likewise the translated forms.
+                    $translations[$id . "\0" . $pluralId] = implode("\0", $ordered);
+                }
+            }
+            continue;
         }
 
         if ($i < $total && str_starts_with(rtrim($lines[$i]), 'msgstr ')) {
@@ -118,7 +161,9 @@ if ($count === 0) {
     exit(0);
 }
 
-ksort($translations);
+// MO lookup binary-searches the original strings with strcmp(), so the
+// table must be in plain byte order (plural keys contain a NUL byte).
+ksort($translations, SORT_STRING);
 $ids  = array_keys($translations);
 $strs = array_values($translations);
 
